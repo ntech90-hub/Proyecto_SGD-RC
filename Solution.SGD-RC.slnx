@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Core/">
+    <Project Path="src/Core/SGD-RC.Application/SGD-RC.Application.csproj" />
+    <Project Path="src/Core/SGD-RC.Domain/SGD-RC.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="src/Infrastructure/SGD-RC.Infrastructure/SGD-RC.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentation/">
+    <Project Path="src/Presentation/SGD-RC.Api/SGD-RC.Api.csproj" />
+    <Project Path="src/Presentation/SGD-RC.Client.Web/SGD-RC.Client.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/SGD-RC.Shared/SGD-RC.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SGD-RC.Application.UnitTests/SGD-RC.Application.UnitTests.csproj" />
+    <Project Path="tests/SGD-RC.ArchitectureTests/SGD-RC.ArchitectureTests.csproj" />
+    <Project Path="tests/SGD-RC.Domain.UnitTests/SGD-RC.Domain.UnitTests.csproj" />
+    <Project Path="tests/SGD-RC.IntegrationTests/SGD-RC.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

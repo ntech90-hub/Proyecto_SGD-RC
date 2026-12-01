@@ -1,0 +1,6 @@
+@SGD_RC.Api_HostAddress = http://localhost:5249
+
+GET {{SGD_RC.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
