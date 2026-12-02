@@ -1,0 +1,91 @@
+@page "/documentos/cargar"
+@using System.Net.Http.Headers
+
+<PageTitle>Carga Documental TRD - SGDRC-ESAP</PageTitle>
+
+<h3>Cargar Evidencia Documental (Decreto 1330 / TRD)</h3>
+
+@if (!string.IsNullOrWhiteSpace(_mensaje))
+{
+    <div class="alert alert-info">@_mensaje</div>
+}
+
+<EditForm Model="_modelo" OnValidSubmit="EnviarAsync">
+    <div class="mb-3">
+        <label class="form-label">Código Territorial</label>
+        <InputText @bind-Value="_modelo.TerritorialCodigo" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Código SNIES</label>
+        <InputText @bind-Value="_modelo.Snies" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Código TRD</label>
+        <InputText @bind-Value="_modelo.CodigoTrd" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Condición Decreto 1330</label>
+        <InputText @bind-Value="_modelo.CondicionDecreto1330" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Archivo (PDF, DOCX, XLSX — máx. 250 MB)</label>
+        <InputFile OnChange="SeleccionarArchivo" accept=".pdf,.docx,.xlsx" />
+    </div>
+    <button type="submit" class="btn btn-primary" disabled="_enviando">Subir Documento</button>
+</EditForm>
+
+@code {
+    [Inject] private HttpClient Http { get; set; } = default!;
+
+    private CargaFormModel _modelo = new() { ExpedienteId = Guid.NewGuid(), TerritorialCodigo = "01" };
+    private IBrowserFile? _archivo;
+    private string? _mensaje;
+    private bool _enviando;
+
+    private void SeleccionarArchivo(InputFileChangeEventArgs e) => _archivo = e.File;
+
+    private async Task EnviarAsync()
+    {
+        if (_archivo is null)
+        {
+            _mensaje = "Seleccione un archivo antes de continuar.";
+            return;
+        }
+
+        _enviando = true;
+        try
+        {
+            using var content = new MultipartFormDataContent();
+            content.Add(new StringContent(_modelo.ExpedienteId.ToString()), "ExpedienteId");
+            content.Add(new StringContent(_modelo.TerritorialCodigo), "TerritorialCodigo");
+            content.Add(new StringContent(_modelo.Snies), "Snies");
+            content.Add(new StringContent(_modelo.CodigoTrd), "CodigoTrd");
+            content.Add(new StringContent(_modelo.CondicionDecreto1330), "CondicionDecreto1330");
+            content.Add(new StringContent(_modelo.Comentario ?? "Carga inicial"), "Comentario");
+
+            var stream = _archivo.OpenReadStream(maxAllowedSize: 250L * 1024 * 1024);
+            var fileContent = new StreamContent(stream);
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+            content.Add(fileContent, "archivo", _archivo.Name);
+
+            var response = await Http.PostAsync("/api/v1/documentos", content);
+            _mensaje = response.IsSuccessStatusCode
+                ? "Documento cargado y hash SHA-256 registrado."
+                : $"Error al cargar: {response.StatusCode}";
+        }
+        finally
+        {
+            _enviando = false;
+        }
+    }
+
+    private sealed class CargaFormModel
+    {
+        public Guid ExpedienteId { get; set; }
+        public string TerritorialCodigo { get; set; } = string.Empty;
+        public string Snies { get; set; } = string.Empty;
+        public string CodigoTrd { get; set; } = string.Empty;
+        public string CondicionDecreto1330 { get; set; } = string.Empty;
+        public string? Comentario { get; set; }
+    }
+}
