@@ -1,16 +1,69 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+<MudThemeProvider Theme="_esapTheme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+<MudLayout>
+    <MudDrawer @bind-Open="_drawerOpen" Elevation="2" Color="Color.Primary">
+        <MudDrawerHeader>
+            <MudText Typo="Typo.h5" Class="mt-1">ACREDIA</MudText>
+        </MudDrawerHeader>
+        <NavMenu/>
+    </MudDrawer>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer" />
+        <MudText Typo="Typo.h6" Class="ml-2">ESAP</MudText>
+        <MudSpacer />
+        <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
+    </MudAppBar>
+    <MudMainContent Class="pa-6">
+        <ErrorBoundary @ref="_errorBoundary">
+            <ChildContent>
+                <MudPaper Class="pa-16 ma-2" Elevation="0">
+                    @Body
+                </MudPaper>
+                
+            </ChildContent>
+            <ErrorContent Context="ex">
+                <MudPaper Class="pa-6 my-4" Elevation="2">
+                    <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="mb-4">
+                        Ocurrió un error al procesar esta vista. La trazabilidad técnica ha sido registrada.
+                    </MudAlert>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+                        Detalle técnico: @ex.Message
+                    </MudText>
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Refresh"
+                               OnClick="RecoverFromError">
+                        Reintentar vista
+                    </MudButton>
+                </MudPaper>
+            </ErrorContent>
+        </ErrorBoundary>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private ErrorBoundary? _errorBoundary;
+    private bool _drawerOpen = true;
+
+    private readonly MudTheme _esapTheme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#1B365D",
+            Secondary = "#2C5282",
+            Background = "#F8FAFC",
+            AppbarBackground = "#1B365D",
+            DrawerBackground = "#1B365D",
+            DrawerText = "#FFFFFF",
+            DrawerIcon = "#FFFFFF"
+        }
+    };
+
+    private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
+    private void RecoverFromError() => _errorBoundary?.Recover();
+}

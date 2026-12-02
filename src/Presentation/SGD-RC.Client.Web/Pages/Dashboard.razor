@@ -1,0 +1,477 @@
+﻿@page "/dashboard"
+@using MudBlazor
+
+<PageTitle>Tablero ejecutivo — SGDRC</PageTitle>
+
+<MudStack Spacing="4">
+    @* Encabezado de vista y filtro por territorial *@
+    <MudGrid AlignItems="AlignItems.End" Justify="Justify.SpaceBetween">
+        <MudItem xs="12" md="8">
+            <MudText Typo="Typo.overline" Color="Color.Primary" Style="font-weight:700; letter-spacing:0.08em;">
+                VISTA NACIONAL
+            </MudText>
+            <MudText Typo="Typo.h4" Style="font-weight:700; color:#0F172A;">
+                Tablero ejecutivo
+            </MudText>
+            <MudText Typo="Typo.body2" Style="color:#64748B;">
+                Seguimiento integral de registros calificados y gestión documental.
+            </MudText>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <MudText Typo="Typo.caption" Style="color:#64748B; display:block; margin-bottom:4px;">
+                Territorial
+            </MudText>
+            <MudSelect T="string"
+                      @bind-Value="_selectedTerritorial"
+                      Variant="Variant.Outlined"
+                      Dense="true"
+                      Margin="Margin.Dense"
+                      Style="background:#FFFFFF;">
+                <MudSelectItem Value="@("Todas las territoriales")">Todas las territoriales</MudSelectItem>
+                <MudSelectItem Value="@("Central")">Central</MudSelectItem>
+                <MudSelectItem Value="@("Antioquia")">Antioquia</MudSelectItem>
+                <MudSelectItem Value="@("Tolima")">Tolima</MudSelectItem>
+                <MudSelectItem Value="@("Santander")">Santander</MudSelectItem>
+                <MudSelectItem Value="@("Valle")">Valle</MudSelectItem>
+                <MudSelectItem Value="@("Meta")">Meta</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    @* 4 Tarjetas KPI superiores *@
+    <MudGrid Spacing="3">
+        @foreach (var kpi in _kpis)
+        {
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Elevation="0" Class="pa-4 sgdrc-card">
+                    <MudStack Row="true" AlignItems="AlignItems.Start" Spacing="3">
+                        <MudPaper Elevation="0"
+                                  Class="d-flex align-center justify-center"
+                                  Style="@($"width:40px; height:40px; border-radius:10px; background:{kpi.BadgeBg}; color:{kpi.BadgeColor}; flex-shrink:0;")">
+                            <MudIcon Icon="@kpi.Icon" Size="Size.Small" />
+                        </MudPaper>
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.h5" Style="font-weight:700; color:#0F172A; line-height:1.2;">
+                                @kpi.Value
+                            </MudText>
+                            <MudText Typo="Typo.body2" Style="font-weight:600; color:#334155;">
+                                @kpi.Title
+                            </MudText>
+                            <MudText Typo="Typo.caption" Style="color:#64748B; margin-top:2px;">
+                                @kpi.Subtitle
+                            </MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+
+    @* Fila media: Avance por territorial + Semáforo de vencimientos *@
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="7">
+            <MudPaper Elevation="0" Class="pa-5 sgdrc-card h-100">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start" Class="mb-4">
+                    <div>
+                        <MudText Typo="Typo.subtitle1" Style="font-weight:700; color:#0F172A;">
+                            Avance por territorial
+                        </MudText>
+                        <MudText Typo="Typo.caption" Style="color:#64748B;">
+                            Porcentaje de completitud de expedientes activos
+                        </MudText>
+                    </div>
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Style="font-weight:600;">
+                        2026
+                    </MudChip>
+                </MudStack>
+
+                <MudChart T="double" ChartType="ChartType.Bar"
+                          ChartSeries="@_territorialSeries"
+                          ChartLabels="@_territorialLabels"
+                          Height="220px"
+                          ChartOptions="@_barOptions" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" lg="5">
+            <MudPaper Elevation="0" Class="pa-5 sgdrc-card h-100">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start" Class="mb-4">
+                    <div>
+                        <MudText Typo="Typo.subtitle1" Style="font-weight:700; color:#0F172A;">
+                            Semáforo de vencimientos
+                        </MudText>
+                        <MudText Typo="Typo.caption" Style="color:#64748B;">
+                            Registros próximos a vencer
+                        </MudText>
+                    </div>
+                    <MudLink Href="/expedientes" Typo="Typo.caption" Underline="Underline.Hover" Style="font-weight:600;">
+                        Ver todos
+                    </MudLink>
+                </MudStack>
+
+                <MudGrid AlignItems="AlignItems.Center" Spacing="2">
+                    <MudItem xs="6" Class="d-flex justify-center position-relative">
+                        <MudChart T="double" ChartType="ChartType.Donut"
+                                  ChartSeries="@_semaforoSeries"
+                                  ChartLabels="@_semaforoLabels"
+                                  Width="165px"
+                                  Height="165px"
+                                  ChartOptions="@_donutOptions" />
+                        <div class="donut-center-label">
+                            <MudText Typo="Typo.h5" Style="font-weight:700; color:#0F172A; line-height:1.1;">
+                                42
+                            </MudText>
+                            <MudText Typo="Typo.caption" Style="color:#64748B;">
+                                programas
+                            </MudText>
+                        </div>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudStack Spacing="2">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                    <span class="dot" style="background:#16A34A;"></span>
+                                    <MudText Typo="Typo.body2">24 En tiempo</MudText>
+                                </MudStack>
+                                <MudText Typo="Typo.caption" Style="color:#64748B; font-weight:600;">57%</MudText>
+                            </MudStack>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                    <span class="dot" style="background:#EAB308;"></span>
+                                    <MudText Typo="Typo.body2">11 Preventivos</MudText>
+                                </MudStack>
+                                <MudText Typo="Typo.caption" Style="color:#64748B; font-weight:600;">26%</MudText>
+                            </MudStack>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                    <span class="dot" style="background:#EF4444;"></span>
+                                    <MudText Typo="Typo.body2">7 Críticos</MudText>
+                                </MudStack>
+                                <MudText Typo="Typo.caption" Style="color:#64748B; font-weight:600;">17%</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    @* Bloque Decreto 1330 de 2019: Ponderación de factores por Registro Calificado *@
+    <MudPaper Elevation="0" Class="pa-5 sgdrc-card">
+        <MudGrid AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4">
+            <MudItem xs="12" md="7">
+                <MudText Typo="Typo.overline" Color="Color.Primary" Style="font-weight:700; letter-spacing:0.08em;">
+                    DECRETO 1330 DE 2019
+                </MudText>
+                <MudText Typo="Typo.h6" Style="font-weight:700; color:#0F172A;">
+                    Ponderación de factores por Registro Calificado
+                </MudText>
+                <MudText Typo="Typo.caption" Style="color:#64748B;">
+                    Avance documental ponderado según cada condición de calidad y etapa del flujo.
+                </MudText>
+            </MudItem>
+            <MudItem xs="12" md="5">
+                <MudText Typo="Typo.caption" Style="color:#64748B; display:block; margin-bottom:4px;">
+                    Registro seleccionado
+                </MudText>
+                <MudSelect T="string"
+                          @bind-Value="_selectedPrograma"
+                          Variant="Variant.Outlined"
+                          Dense="true"
+                          Margin="Margin.Dense"
+                          Style="background:#FFFFFF;">
+                    <MudSelectItem Value="@("Maestría en Administración Pública - SNIES 110542")">
+                        Maestría en Administración Pública - SNIES 110542
+                    </MudSelectItem>
+                    <MudSelectItem Value="@("Especialización en Gestión Pública - SNIES 104821")">
+                        Especialización en Gestión Pública - SNIES 104821
+                    </MudSelectItem>
+                    <MudSelectItem Value="@("Pregrado en Administración Pública Territorial - SNIES 90124")">
+                        Pregrado en Administración Pública Territorial - SNIES 90124
+                    </MudSelectItem>
+                </MudSelect>
+            </MudItem>
+        </MudGrid>
+
+        <MudDivider Class="mb-4" />
+
+        @* Cabecera de programa y porcentaje ponderado *@
+        <MudGrid AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4">
+            <MudItem xs="12" md="8">
+                <MudText Typo="Typo.caption" Style="color:#64748B; font-weight:600;">SNIES 110542</MudText>
+                <MudText Typo="Typo.subtitle1" Style="font-weight:700; color:#0F172A;">
+                    Maestría en Administración Pública
+                </MudText>
+                <MudText Typo="Typo.caption" Style="color:#64748B;">
+                    Renovación • Sede Principal
+                </MudText>
+            </MudItem>
+            <MudItem xs="12" md="4" Class="text-md-end">
+                <MudText Typo="Typo.h5" Style="font-weight:700; color:#1B365D;">
+                    84% <MudText Typo="Typo.subtitle2" Inline="true" Style="font-weight:600; color:#0F172A;">Avance ponderado</MudText>
+                </MudText>
+                <MudText Typo="Typo.caption" Style="color:#64748B;">
+                    6 de 9 factores en nivel óptimo
+                </MudText>
+            </MudItem>
+        </MudGrid>
+
+        @* Stepper horizontal de 5 etapas *@
+        <MudGrid Class="mb-6" Spacing="2">
+            @for (int i = 0; i < _etapas.Count; i++)
+            {
+                var etapa = _etapas[i];
+                <MudItem xs="6" sm="4" md="2" Class="@(i == 0 || i == _etapas.Count - 1 ? "col-md-offset" : "")">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="1">
+                        @if (etapa.Completada)
+                        {
+                            <div class="step-circle step-done">
+                                <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Style="color:#FFFFFF;" />
+                            </div>
+                        }
+                        else if (etapa.Actual)
+                        {
+                            <div class="step-circle step-active">@etapa.Paso</div>
+                        }
+                        else
+                        {
+                            <div class="step-circle step-pending">@etapa.Paso</div>
+                        }
+                        <MudText Typo="Typo.caption"
+                                Align="Align.Center"
+                                Style="@($"font-weight:{(etapa.Actual || etapa.Completada ? "600" : "400")}; color:{(etapa.Actual ? "#1B365D" : "#475569")};")">
+                            @etapa.Nombre
+                        </MudText>
+                    </MudStack>
+                </MudItem>
+            }
+        </MudGrid>
+
+        @* Radar (F1-F9) + Tabla de 9 factores *@
+        <MudGrid Spacing="4" AlignItems="AlignItems.Center">
+            <MudItem xs="12" lg="4">
+                <MudStack AlignItems="AlignItems.Center">
+                    <svg viewBox="0 0 280 260" width="280" height="260" aria-label="Radar de factores F1 a F9">
+                        @{
+                            double cx = 140, cy = 130, rMax = 90;
+                            int n = _factores.Count;
+                            string RingPoints(double factor)
+                            {
+                                var pts = new List<string>();
+                                for (int k = 0; k < n; k++)
+                                {
+                                    double angle = -Math.PI / 2 + (2 * Math.PI * k / n);
+                                    double x = cx + rMax * factor * Math.Cos(angle);
+                                    double y = cy + rMax * factor * Math.Sin(angle);
+                                    pts.Add($"{x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)},{y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}");
+                                }
+                                return string.Join(" ", pts);
+                            }
+
+                            var dataPts = new List<string>();
+                            for (int k = 0; k < n; k++)
+                            {
+                                double angle = -Math.PI / 2 + (2 * Math.PI * k / n);
+                                double ratio = Math.Clamp(_factores[k].Avance / 100.0, 0.05, 1.0);
+                                double x = cx + rMax * ratio * Math.Cos(angle);
+                                double y = cy + rMax * ratio * Math.Sin(angle);
+                                dataPts.Add($"{x.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)},{y.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}");
+                            }
+                        }
+
+                        @foreach (var ring in new[] { 0.25, 0.5, 0.75, 1.0 })
+                        {
+                            <polygon points="@RingPoints(ring)" fill="none" stroke="#E2E8F0" stroke-width="1" />
+                        }
+
+                        @for (int k = 0; k < n; k++)
+                        {
+                            double angle = -Math.PI / 2 + (2 * Math.PI * k / n);
+                            double xEnd = cx + rMax * Math.Cos(angle);
+                            double yEnd = cy + rMax * Math.Sin(angle);
+                            double xLbl = cx + (rMax + 18) * Math.Cos(angle);
+                            double yLbl = cy + (rMax + 18) * Math.Sin(angle);
+
+                            <line x1="@cx" y1="@cy"
+                                  x2="@xEnd.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                                  y2="@yEnd.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                                  stroke="#E2E8F0" stroke-width="1" />
+
+                            @((MarkupString)$"<text x=\"{xLbl.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}\" y=\"{yLbl.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}\" text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"10\" font-weight=\"600\" fill=\"#475569\">{_factores[k].Codigo}</text>")
+                        }
+
+                        <polygon points="@string.Join(" ", dataPts)"
+                                 fill="rgba(27, 54, 93, 0.22)"
+                                 stroke="#1B365D"
+                                 stroke-width="2" />
+                    </svg>
+
+                    <MudStack Row="true" Spacing="4" Justify="Justify.Center">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                            <span style="width:12px; height:3px; background:#1B365D; display:inline-block;"></span>
+                            <MudText Typo="Typo.caption" Style="color:#475569;">Avance actual</MudText>
+                        </MudStack>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                            <span style="width:12px; height:3px; border-top:1.5px dashed #94A3B8; display:inline-block;"></span>
+                            <MudText Typo="Typo.caption" Style="color:#64748B;">Meta esperada</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudStack>
+            </MudItem>
+
+            <MudItem xs="12" lg="8">
+                <MudSimpleTable Dense="true" Hover="true" Elevation="0">
+                    <thead>
+                        <tr>
+                            <th style="color:#64748B; font-size:0.72rem;">FACTOR DE CALIDAD</th>
+                            <th style="color:#64748B; font-size:0.72rem; text-align:right;">PESO</th>
+                            <th style="color:#64748B; font-size:0.72rem; width:38%;">AVANCE</th>
+                            <th style="color:#64748B; font-size:0.72rem; text-align:right;">PONDERADO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in _factores)
+                        {
+                            var barColor = f.Avance >= 85 ? Color.Success : (f.Avance >= 60 ? Color.Warning : Color.Error);
+                            <tr>
+                                <td>
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Style="font-weight:700;">
+                                            @f.Codigo
+                                        </MudChip>
+                                        <MudText Typo="Typo.body2" Style="font-weight:500; color:#1E293B;">@f.Nombre</MudText>
+                                    </MudStack>
+                                </td>
+                                <td style="text-align:right; color:#64748B;">@f.Peso%</td>
+                                <td>
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                        <MudProgressLinear Value="@f.Avance" Color="@barColor" Rounded="true" Size="Size.Small" Style="flex:1;" />
+                                        <MudText Typo="Typo.caption" Style="min-width:34px; text-align:right; color:#334155;">
+                                            @f.Avance%
+                                        </MudText>
+                                    </MudStack>
+                                </td>
+                                <td style="text-align:right; font-weight:700; color:#0F172A;">
+                                    @f.Ponderado.ToString("0.0") pts
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudItem>
+        </MudGrid>
+
+        <MudDivider Class="my-4" />
+
+        <MudGrid Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+            <MudItem xs="12" sm="6">
+                <MudText Typo="Typo.caption" Style="color:#64748B;">
+                    La ponderación total de los factores equivale al 100% del Registro Calificado.
+                </MudText>
+            </MudItem>
+            <MudItem xs="12" sm="6" Class="text-sm-end">
+                <MudStack Row="true" Justify="Justify.FlexEnd" Spacing="3" Wrap="Wrap.Wrap">
+                    <MudText Typo="Typo.caption" Style="color:#64748B;">
+                        <span class="dot" style="background:#16A34A;"></span> Óptimo ≥ 85%
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color:#64748B;">
+                        <span class="dot" style="background:#EAB308;"></span> En proceso 60–84%
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color:#64748B;">
+                        <span class="dot" style="background:#EF4444;"></span> Requiere atención &lt; 60%
+                    </MudText>
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @* Actividad reciente *@
+    <MudPaper Elevation="0" Class="pa-5 sgdrc-card">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-3">
+            <div>
+                <MudText Typo="Typo.subtitle1" Style="font-weight:700; color:#0F172A;">
+                    Actividad reciente
+                </MudText>
+                <MudText Typo="Typo.caption" Style="color:#64748B;">
+                    Últimos movimientos del sistema
+                </MudText>
+            </div>
+            <MudLink Href="/auditoria" Typo="Typo.caption" Underline="Underline.Hover" Style="font-weight:600;">
+                Ver auditoría
+            </MudLink>
+        </MudStack>
+
+        <MudList T="string" Dense="true">
+            @foreach (var item in _actividadReciente)
+            {
+                <MudListItem>
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Style="width:100%;">
+                        <MudText Typo="Typo.body2" Style="color:#1E293B;">@item.Descripcion</MudText>
+                        <MudText Typo="Typo.caption" Style="color:#64748B;">@item.Hace</MudText>
+                    </MudStack>
+                </MudListItem>
+            }
+        </MudList>
+    </MudPaper>
+</MudStack>
+
+@code {
+    private string _selectedTerritorial = "Todas las territoriales";
+    private string _selectedPrograma = "Maestría en Administración Pública - SNIES 110542";
+
+    private record KpiItem(string Title, string Value, string Subtitle, string Icon, string BadgeBg, string BadgeColor);
+    private record EtapaItem(int Paso, string Nombre, bool Completada, bool Actual);
+    private record FactorItem(string Codigo, string Nombre, int Peso, int Avance, double Ponderado);
+    private record ActividadItem(string Descripcion, string Hace);
+
+    private readonly List<KpiItem> _kpis =
+    [
+        new("Expedientes activos", "42", "+6 este mes", Icons.Material.Outlined.FolderOpen, "#EFF6FF", "#1D4ED8"),
+        new("Documentos en revisión", "128", "18 requieren atención", Icons.Material.Outlined.Assignment, "#FFFBEB", "#B45309"),
+        new("Avance documental", "89%", "Meta nacional 85%", Icons.Material.Outlined.Description, "#ECFDF5", "#047857"),
+        new("Alertas de vencimiento", "7", "3 alertas críticas", Icons.Material.Outlined.NotificationsActive, "#FEF2F2", "#B91C1C")
+    ];
+
+    private readonly string[] _territorialLabels = ["Central", "Antioquia", "Tolima", "Santander", "Valle", "Meta"];
+    private readonly List<ChartSeries<double>> _territorialSeries =
+    [
+        new() { Name = "Completitud", Data = new ChartData<double>([91.0, 78.0, 84.0, 69.0, 62.0, 56.0]) }
+    ];
+    private readonly BarChartOptions _barOptions = new();
+
+    private readonly string[] _semaforoLabels = ["En tiempo", "Preventivos", "Críticos"];
+    private readonly List<ChartSeries<double>> _semaforoSeries =
+    [
+        new() { Name = "Estado", Data = new ChartData<double>([24.0, 11.0, 7.0]) }
+    ];
+    private readonly DonutChartOptions _donutOptions = new();
+
+    private readonly List<EtapaItem> _etapas =
+    [
+        new(1, "Elaboración", true, false),
+        new(2, "Revisión territorial", true, false),
+        new(3, "Aval técnico", true, false),
+        new(4, "Archivo Central", false, true),
+        new(5, "SACES", false, false)
+    ];
+
+    private readonly List<FactorItem> _factores =
+    [
+        new("F1", "Denominación", 8, 100, 8.0),
+        new("F2", "Justificación", 10, 100, 10.0),
+        new("F3", "Aspectos curriculares", 15, 92, 13.8),
+        new("F4", "Organización académica", 10, 88, 8.8),
+        new("F5", "Investigación e innovación", 12, 76, 9.1),
+        new("F6", "Relación con el sector externo", 8, 82, 6.6),
+        new("F7", "Profesores", 15, 79, 11.8),
+        new("F8", "Medios educativos", 12, 68, 8.2),
+        new("F9", "Infraestructura", 10, 72, 7.2)
+    ];
+
+    private readonly List<ActividadItem> _actividadReciente =
+    [
+        new("Actualización de soporte documental en Factor F3 — Maestría en Administración Pública", "Hace 18 min"),
+        new("Validación de integridad SHA-256 en expediente SNIES 110542", "Hace 1 hora"),
+        new("Observación de revisión territorial registrada en Territorial Tolima", "Hace 3 horas")
+    ];
+}

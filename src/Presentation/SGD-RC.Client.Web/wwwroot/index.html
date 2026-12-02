@@ -1,37 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SGD-RC.Client.Web</title>
+    <title>SGDRC - ESAP | Gestión Documental y Registros Calificados</title>
     <base href="/" />
     <link rel="preload" id="webassembly" />
-    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/app.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link href="SGD-RC.Client.Web.styles.css" rel="stylesheet" />
     <link href="manifest.webmanifest" rel="manifest" />
     <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
     <script type="importmap"></script>
+
+    <style>
+        :root {
+            --esap-navy: #1B365D;
+            --esap-blue: #2C5282;
+            --esap-bg: #F8FAFC;
+            --esap-text: #1E293B;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--esap-bg);
+            color: var(--esap-text);
+        }
+
+        /* Pantalla de arranque PWA antes de hidratar MudBlazor */
+        .sgdrc-splash {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            background: linear-gradient(135deg, #1B365D 0%, #2C5282 100%);
+            color: #FFFFFF;
+            text-align: center;
+            padding: 1.5rem;
+            box-sizing: border-box;
+        }
+
+        .sgdrc-splash-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .sgdrc-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .sgdrc-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 0.35rem 0;
+        }
+
+        .sgdrc-subtitle {
+            font-size: 0.9rem;
+            color: #CBD5E1;
+            margin: 0 0 1.75rem 0;
+        }
+
+        /* Progreso SVG nativo conectado a --blazor-load-percentage */
+        .loading-progress {
+            position: relative;
+            display: block;
+            width: 5.5rem;
+            height: 5.5rem;
+            margin: 0 auto 1rem auto;
+        }
+
+            .loading-progress circle {
+                fill: none;
+                stroke: rgba(255, 255, 255, 0.2);
+                stroke-width: 0.55rem;
+                transform-origin: 50% 50%;
+                transform: rotate(-90deg);
+            }
+
+                .loading-progress circle:last-child {
+                    stroke: #38BDF8;
+                    stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+                    transition: stroke-dasharray 0.15s ease-out;
+                }
+
+        .loading-progress-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #E2E8F0;
+        }
+
+            .loading-progress-text::after {
+                content: var(--blazor-load-percentage-text, "Inicializando entorno...");
+            }
+
+        /* Banner global de error no controlado de Blazor */
+        #blazor-error-ui {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            background-color: #991B1B;
+            color: #FFFFFF;
+            padding: 0.9rem 1.5rem;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+            font-size: 0.92rem;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+            #blazor-error-ui[style*="display: block"] {
+                display: flex !important;
+            }
+
+            #blazor-error-ui .reload {
+                background-color: #FFFFFF;
+                color: #991B1B;
+                padding: 0.35rem 0.9rem;
+                border-radius: 6px;
+                font-weight: 600;
+                text-decoration: none;
+                margin-left: 0.75rem;
+            }
+
+            #blazor-error-ui .dismiss {
+                cursor: pointer;
+                font-size: 1.1rem;
+                padding: 0.2rem 0.5rem;
+                opacity: 0.85;
+            }
+    </style>
 </head>
 
 <body>
     <div id="app">
-        <svg class="loading-progress">
-            <circle r="40%" cx="50%" cy="50%" />
-            <circle r="40%" cx="50%" cy="50%" />
-        </svg>
-        <div class="loading-progress-text"></div>
+        <div class="sgdrc-splash">
+            <div class="sgdrc-splash-card">
+                <span class="sgdrc-badge">ESAP · Entornos Virtuales</span>
+                <h1 class="sgdrc-title">SGDRC-ESAP</h1>
+                <p class="sgdrc-subtitle">Gestión Documental TRD y Registros Calificados</p>
+
+                <svg class="loading-progress">
+                    <circle r="40%" cx="50%" cy="50%" />
+                    <circle r="40%" cx="50%" cy="50%" />
+                </svg>
+                <div class="loading-progress-text"></div>
+            </div>
+        </div>
     </div>
 
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="." class="reload">Reload</a>
-        <span class="dismiss">🗙</span>
+        <div>
+            <strong>Error inesperado en la aplicación:</strong> Se ha producido una interrupción en la sesión.
+            <a href="." class="reload">Recargar sistema</a>
+        </div>
+        <span class="dismiss" title="Cerrar aviso">✕</span>
     </div>
+
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script>navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });</script>
 </body>
 
