@@ -1,0 +1,223 @@
+﻿@page "/expedientes"
+@page "/expedientes/{Snies}"
+@using MudBlazor
+
+<PageTitle>Expedientes de trámite — SGDRC</PageTitle>
+
+<MudStack Spacing="4">
+    @* Encabezado principal y botón de acción *@
+    <MudGrid AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+        <MudItem xs="12" sm="8">
+            <MudText Typo="Typo.overline" Style="font-weight:700; letter-spacing:0.08em; color:#1D4ED8;">
+                DECRETO 1330 DE 2019
+            </MudText>
+            <MudText Typo="Typo.h4" Style="font-weight:800; color:#1B365D;">
+                Expedientes de trámite
+            </MudText>
+            <MudText Typo="Typo.body2" Style="color:#64748B;">
+                Control del ciclo de vida hasta la radicación en SACES.
+            </MudText>
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AbrirExpediente">
+                Abrir expediente
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+
+    @* Barra de resumen de estados *@
+    <MudPaper Elevation="0" Class="sgdrc-summary-bar">
+        <MudGrid Spacing="0">
+            @foreach (var resumen in _resumenEstados)
+            {
+                var isSelected = _estadoFiltro == resumen.FiltroClave;
+                <MudItem xs="6" sm="4" md="@(12 / 5 == 2 ? 2 : 3)" Class="summary-cell" Style="@(isSelected ? "background-color:#F8FAFC;" : "")">
+                    <div class="summary-item" @onclick="@(() => AlternarFiltroEstado(resumen.FiltroClave))">
+                        <MudStack Row="true" AlignItems="AlignItems.Baseline" Spacing="2">
+                            <MudText Typo="Typo.h5" Style="font-weight:800; color:#0F172A;">
+                                @resumen.Cantidad
+                            </MudText>
+                            <MudText Typo="Typo.caption" Style="color:#64748B; font-weight:500;">
+                                @resumen.Etiqueta
+                            </MudText>
+                        </MudStack>
+                    </div>
+                </MudItem>
+            }
+        </MudGrid>
+    </MudPaper>
+
+    @* Cuadrícula de tarjetas de expedientes *@
+    <MudGrid Spacing="3">
+        @foreach (var exp in ExpedientesFiltrados)
+        {
+            <MudItem xs="12" md="6">
+                <MudPaper Elevation="0" Class="pa-5 sgdrc-exp-card h-100 d-flex flex-column justify-space-between">
+                    <div>
+                        @* Fila superior: Badge de tipo de trámite + menú contextual *@
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-3">
+                            <span class="tramite-badge"
+                                  style="@($"background:{exp.BadgeBg}; color:{exp.BadgeColor};")">
+                                @exp.TipoTramite
+                            </span>
+
+                            <MudMenu Icon="@Icons.Material.Filled.MoreHoriz"
+                                     Size="Size.Small"
+                                     Dense="true"
+                                     Style="color:#94A3B8;">
+                                <MudMenuItem OnClick="@(() => VerExpediente(exp))">Ver expediente</MudMenuItem>
+                                <MudMenuItem OnClick="@(() => VerChecklistFactores(exp))">Factores Decreto 1330</MudMenuItem>
+                                <MudMenuItem OnClick="@(() => RegistrarObservacion(exp))">Registrar observación</MudMenuItem>
+                            </MudMenu>
+                        </MudStack>
+
+                        @* Código de expediente, título y sede/modalidad *@
+                        <MudText Typo="Typo.caption" Style="color:#94A3B8; font-weight:600; letter-spacing:0.03em;">
+                            @exp.Codigo
+                        </MudText>
+                        <MudText Typo="Typo.h6" Style="font-weight:700; color:#0F172A; margin-top:2px;">
+                            @exp.Programa
+                        </MudText>
+                        <MudText Typo="Typo.caption" Style="color:#64748B; display:block; margin-top:2px;">
+                            @($"{exp.Territorial} · {exp.Modalidad}")
+                        </MudText>
+
+                        @* Completitud documental *@
+                        <div class="mt-4 mb-2">
+                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-1">
+                                <MudText Typo="Typo.caption" Style="color:#64748B;">
+                                    Completitud documental
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="font-weight:700; color:#1E293B;">
+                                    @($"{exp.Completitud}%")
+                                </MudText>
+                            </MudStack>
+                            <MudProgressLinear Value="@exp.Completitud"
+                                               Rounded="true"
+                                               Size="Size.Small"
+                                               Style="height:6px; background-color:#E2E8F0;"
+                                               Class="sgdrc-exp-progress" />
+                        </div>
+
+                        @* Conteo de aprobadas y pendientes *@
+                        <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Class="mt-2 mb-4">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                <span class="status-dot" style="background:#10B981;"></span>
+                                <MudText Typo="Typo.caption" Style="color:#475569;">
+                                    @($"{exp.Aprobadas} aprobadas")
+                                </MudText>
+                            </MudStack>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                <span class="status-dot" style="background:#F59E0B;"></span>
+                                <MudText Typo="Typo.caption" Style="color:#475569;">
+                                    @($"{exp.Pendientes} pendientes")
+                                </MudText>
+                            </MudStack>
+                        </MudStack>
+                    </div>
+
+                    @* Pie de tarjeta *@
+                    <div class="pt-3" style="border-top:1px solid #F1F5F9;">
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                            <MudText Typo="Typo.caption" Style="color:#94A3B8;">
+                                @($"Actualizado hace {exp.ActualizadoHace}")
+                            </MudText>
+                            <MudLink Href="@($"/expedientes/{exp.Codigo}")"
+                                     Typo="Typo.caption"
+                                     Underline="Underline.None"
+                                     Style="font-weight:700; color:#1565C0;">
+                                Ver expediente &gt;
+                            </MudLink>
+                        </MudStack>
+                    </div>
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+</MudStack>
+
+@code {
+    [Parameter] public string? Snies { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private ISnackbar Snackbar { get; set; } = default!;
+
+    private string? _estadoFiltro;
+
+    private record ResumenEstado(int Cantidad, string Etiqueta, string FiltroClave);
+    private record ExpedienteTramite(
+        string Codigo,
+        string TipoTramite,
+        string BadgeBg,
+        string BadgeColor,
+        string Programa,
+        string Territorial,
+        string Modalidad,
+        int Completitud,
+        int Aprobadas,
+        int Pendientes,
+        string ActualizadoHace,
+        string EstadoClave
+    );
+
+    private readonly List<ResumenEstado> _resumenEstados =
+    [
+        new(42, "Activos", "ACTIVOS"),
+        new(18, "En elaboración", "ELABORACION"),
+        new(13, "En revisión", "REVISION"),
+        new(7, "Por radicar", "RADICAR"),
+        new(4, "Cerrados", "CERRADOS")
+    ];
+
+    private readonly List<ExpedienteTramite> _expedientes =
+    [
+        new("EXP-110542-2026", "RENOVACIÓN", "#EFF6FF", "#1D4ED8",
+            "Maestría en Administración Pública", "Sede Central", "Virtual",
+            84, 6, 3, "1 día", "REVISION"),
+
+        new("EXP-102833-2026", "NUEVO", "#ECFDF5", "#047857",
+            "Administración Pública Territorial", "Antioquia", "Presencial",
+            67, 7, 2, "2 días", "ELABORACION"),
+
+        new("EXP-106218-2026", "MODIFICACIÓN", "#FFFBEB", "#B45309",
+            "Especialización en Gestión Pública", "Tolima", "Distancia",
+            92, 8, 1, "3 días", "RADICAR"),
+
+        new("EXP-107415-2026", "MODIFICACIÓN", "#EFF6FF", "#1D4ED8",
+            "Especialización en Proyectos de Desarrollo", "Santander", "Virtual",
+            48, 9, 1, "4 días", "ELABORACION")
+    ];
+
+    private IEnumerable<ExpedienteTramite> ExpedientesFiltrados =>
+        _expedientes.Where(e =>
+            string.IsNullOrEmpty(_estadoFiltro) ||
+            _estadoFiltro == "ACTIVOS" ||
+            e.EstadoClave.Equals(_estadoFiltro, StringComparison.OrdinalIgnoreCase));
+
+    private void AlternarFiltroEstado(string clave)
+    {
+        _estadoFiltro = _estadoFiltro == clave ? null : clave;
+    }
+
+    private void AbrirExpediente()
+    {
+        Snackbar.Add("Iniciando apertura de nuevo expediente de registro calificado...", Severity.Info);
+    }
+
+    private void VerExpediente(ExpedienteTramite exp)
+    {
+        Navigation.NavigateTo($"/expedientes/{exp.Codigo}");
+    }
+
+    private void VerChecklistFactores(ExpedienteTramite exp)
+    {
+        Snackbar.Add($"Consultando matriz de factores Decreto 1330 para {exp.Codigo}...", Severity.Info);
+    }
+
+    private void RegistrarObservacion(ExpedienteTramite exp)
+    {
+        Snackbar.Add($"Nueva observación habilitada para {exp.Codigo}.", Severity.Warning);
+    }
+}

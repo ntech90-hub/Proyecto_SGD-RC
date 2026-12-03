@@ -1,0 +1,334 @@
+﻿@page "/mapa-territorial"
+@using MudBlazor
+@using SGD_RC.Client.Web.Models
+@using SGD_RC.Client.Web.Components
+
+<PageTitle>Mapa territorial ESAP — SGDRC</PageTitle>
+
+<MudStack Spacing="4">
+    @* Cabecera superior *@
+    <MudGrid AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+        <MudItem xs="12" md="8">
+            <MudText Typo="Typo.overline" Style="font-weight:700; letter-spacing:0.08em; color:#1D4ED8;">
+                COBERTURA NACIONAL · 17 TERRITORIALES
+            </MudText>
+            <MudText Typo="Typo.h4" Style="font-weight:800; color:#1B365D;">
+                Mapa territorial ESAP
+            </MudText>
+            <MudText Typo="Typo.body2" Style="color:#64748B;">
+                Selecciona una territorial para consultar sus procesos de Registro Calificado.
+            </MudText>
+        </MudItem>
+        <MudItem xs="12" md="4" Class="d-flex justify-md-end">
+            <MudText Typo="Typo.caption" Style="color:#D97706; font-weight:700; letter-spacing:0.04em;">
+                @($"{TotalAlertas} ALERTAS ACTIVAS")
+            </MudText>
+        </MudItem>
+    </MudGrid>
+
+    @* Pestañas de vista *@
+    <MudStack Row="true" Spacing="2">
+        <MudButton Variant="@(_vistaActiva == 0 ? Variant.Filled : Variant.Outlined)"
+                   StartIcon="@Icons.Material.Outlined.Map"
+                   OnClick="@(() => _vistaActiva = 0)"
+                   Style="@(_vistaActiva == 0
+                       ? "background-color:#1565C0; color:#FFFFFF; text-transform:none; font-weight:600; border-radius:8px;"
+                       : "background-color:#FFFFFF; border-color:#E2E8F0; color:#475569; text-transform:none; font-weight:600; border-radius:8px;")">
+            Mapa y procesos
+        </MudButton>
+
+        <MudButton Variant="@(_vistaActiva == 1 ? Variant.Filled : Variant.Outlined)"
+                   StartIcon="@Icons.Material.Outlined.Timeline"
+                   OnClick="@(() => _vistaActiva = 1)"
+                   Style="@(_vistaActiva == 1
+                       ? "background-color:#1565C0; color:#FFFFFF; text-transform:none; font-weight:600; border-radius:8px;"
+                       : "background-color:#FFFFFF; border-color:#E2E8F0; color:#475569; text-transform:none; font-weight:600; border-radius:8px;")">
+            Histórico de Registros Calificados
+        </MudButton>
+    </MudStack>
+
+    @if (_vistaActiva == 0)
+    {
+        @* Sección principal: Mapa de Colombia + Panel Dirección Territorial *@
+        <MudGrid Spacing="3">
+            <MudItem xs="12" lg="7">
+                <MudPaper Elevation="0" Class="pa-4 sgdrc-card h-100 d-flex flex-column justify-space-between">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-3">
+                        <div>
+                            <MudText Typo="Typo.subtitle2" Style="font-weight:700; color:#0F172A;">
+                                Regiones y presencia institucional
+                            </MudText>
+                            <MudText Typo="Typo.caption" Style="color:#94A3B8;">
+                                División política de Colombia y cobertura territorial de la Escuela Superior de Administración Pública
+                            </MudText>
+                        </div>
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Style="font-size:0.68rem; color:#64748B;">
+                            Cobertura en todo el país
+                        </MudChip>
+                    </MudStack>
+
+                    @* Contenedor visual del mapa con overlay institucional *@
+                    <div class="map-stage">
+                        <div class="map-top-badge">
+                            <span class="dot" style="background:#16A34A;"></span>
+                            <span>MAPA OFFLINE · 17 sedes</span>
+                        </div>
+
+                        <ColombiaLeafletMap SelectedId="@_selectedTerritorialId"
+                                            OnSelect="SeleccionarTerritorial" />
+
+                        <div class="map-bottom-left-card" style="@($"border-left: 4px solid {TerritorialActual.Color};")">
+                            <MudText Typo="Typo.overline" Style="font-size:0.6rem; color:#94A3B8; line-height:1.1; display:block;">
+                                DIRECCIÓN TERRITORIAL
+                            </MudText>
+                            <MudText Typo="Typo.caption" Style="font-weight:700; color:#0F172A;">
+                                @TerritorialActual.Name
+                            </MudText>
+                        </div>
+
+                        <div class="map-bottom-right-brand">
+                            <MudIcon Icon="@Icons.Material.Filled.AccountBalance" Size="Size.Small" Style="color:#1B365D;" />
+                            <MudText Typo="Typo.caption" Style="font-weight:800; color:#1B365D; font-size:0.65rem;">
+                                ESCUELA SUPERIOR DE ADMINISTRACIÓN PÚBLICA
+                            </MudText>
+                        </div>
+                    </div>
+                </MudPaper>
+            </MudItem>
+
+            @* Panel derecho: Ficha de la Dirección Territorial seleccionada *@
+            <MudItem xs="12" lg="5">
+                <MudPaper Elevation="0"
+                          Class="pa-5 sgdrc-card h-100 d-flex flex-column justify-space-between"
+                          Style="@($"border-top: 4px solid {TerritorialActual.Color};")">
+                    <div>
+                        <MudText Typo="Typo.overline" Style="font-weight:700; letter-spacing:0.08em; color:#1D4ED8;">
+                            DIRECCIÓN TERRITORIAL
+                        </MudText>
+                        <MudText Typo="Typo.h6" Style="font-weight:800; color:#0F172A; line-height:1.25;">
+                            @TerritorialActual.Name
+                        </MudText>
+                        <MudText Typo="Typo.caption" Style="color:#94A3B8; display:block; margin-bottom:12px;">
+                            @TerritorialActual.Subtitulo
+                        </MudText>
+
+                        @* Banner fotográfico de la sede *@
+                        <div class="sede-banner mb-4" style="@($"background-image: url('{TerritorialActual.BannerImageUrl}');")">
+                            <div class="sede-banner-overlay">
+                                <MudText Typo="Typo.overline" Style="font-size:0.58rem; color:#E2E8F0; line-height:1;">
+                                    SEDE ESAP
+                                </MudText>
+                                <MudText Typo="Typo.subtitle2" Style="font-weight:700; color:#FFFFFF; line-height:1.2;">
+                                    @TerritorialActual.Name
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="color:#CBD5E1; font-size:0.7rem;">
+                                    @TerritorialActual.Subtitulo
+                                </MudText>
+                            </div>
+                        </div>
+
+                        @* Métricas clave de la territorial *@
+                        <MudGrid Spacing="2" Class="mb-3">
+                            <MudItem xs="4">
+                                <MudText Typo="Typo.h6" Style="font-weight:800; color:#0F172A;">
+                                    @($"{TerritorialActual.Completitud}%")
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="color:#94A3B8;">Completitud</MudText>
+                            </MudItem>
+                            <MudItem xs="4">
+                                <MudText Typo="Typo.h6" Style="font-weight:800; color:#0F172A;">
+                                    @TerritorialActual.Cases
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="color:#94A3B8;">Expedientes activos</MudText>
+                            </MudItem>
+                            <MudItem xs="4">
+                                <MudText Typo="Typo.h6" Style="font-weight:800; color:#0F172A;">
+                                    @TerritorialActual.Alertas
+                                </MudText>
+                                <MudText Typo="Typo.caption" Style="color:#94A3B8;">Alertas</MudText>
+                            </MudItem>
+                        </MudGrid>
+
+                        @* Barra de completitud regional *@
+                        <div class="mb-4">
+                            <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mb-1">
+                                <MudText Typo="Typo.caption" Style="color:#64748B;">Completitud regional</MudText>
+                                <MudText Typo="Typo.caption" Style="font-weight:700; color:#334155;">
+                                    @($"{TerritorialActual.Completitud}%")
+                                </MudText>
+                            </MudStack>
+                            <div class="custom-progress-track">
+                                <div class="custom-progress-fill"
+                                     style="@($"width:{TerritorialActual.Completitud}%; background:{TerritorialActual.Color};")">
+                                </div>
+                            </div>
+                        </div>
+
+                        @* Procesos en curso *@
+                        <MudText Typo="Typo.overline" Style="font-size:0.65rem; font-weight:700; color:#94A3B8; letter-spacing:0.06em;">
+                            PROCESOS EN CURSO
+                        </MudText>
+
+                        <MudStack Spacing="2" Class="mt-2 mb-4">
+                            @foreach (var proc in TerritorialActual.Procesos)
+                            {
+                                <MudPaper Elevation="0"
+                                          Class="pa-3 d-flex align-center justify-space-between proceso-row"
+                                          @onclick="@(() => _selectedProcesoId = proc.Id)">
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                        <MudIcon Icon="@Icons.Material.Outlined.Description" Size="Size.Small" Style="color:#64748B;" />
+                                        <div>
+                                            <MudText Typo="Typo.body2" Style="font-weight:600; color:#1E293B;">
+                                                @proc.Nombre
+                                            </MudText>
+                                            <MudText Typo="Typo.caption" Style="color:#94A3B8;">
+                                                @proc.Tipo
+                                            </MudText>
+                                        </div>
+                                    </MudStack>
+                                    <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Style="color:#94A3B8;" />
+                                </MudPaper>
+                            }
+                        </MudStack>
+                    </div>
+
+                    <MudButton Variant="Variant.Filled"
+                               FullWidth="true"
+                               EndIcon="@Icons.Material.Filled.ArrowForward"
+                               OnClick="@(() => Navigation.NavigateTo("/expedientes"))"
+                               Style="@($"background-color:{TerritorialActual.Color}; color:#FFFFFF; text-transform:none; font-weight:600; border-radius:8px; padding:10px;")">
+                        Ver todos los procesos
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        @* Equipo responsable del Registro Calificado *@
+        <MudPaper Elevation="0" Class="pa-5 sgdrc-card">
+            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start" Class="mb-3">
+                <div>
+                    <MudText Typo="Typo.overline" Style="font-weight:700; letter-spacing:0.08em; color:#1D4ED8;">
+                        EQUIPO RESPONSABLE
+                    </MudText>
+                    <MudText Typo="Typo.subtitle1" Style="font-weight:800; color:#0F172A;">
+                        Responsables del Registro Calificado
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color:#64748B;">
+                        Funcionarios y contratistas asignados al proceso seleccionado en @TerritorialActual.Name.
+                    </MudText>
+                </div>
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success" Style="font-weight:700;">
+                    4 INTEGRANTES
+                </MudChip>
+            </MudStack>
+
+            @* Filtro de proceso *@
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-4" Wrap="Wrap.Wrap">
+                <MudText Typo="Typo.caption" Style="font-weight:700; color:#94A3B8;">SELECCIONAR PROCESO:</MudText>
+                @foreach (var proc in TerritorialActual.Procesos)
+                {
+                    var activeProc = _selectedProcesoId == proc.Id;
+                    <MudChip T="string"
+                             Size="Size.Small"
+                             Variant="@(activeProc ? Variant.Filled : Variant.Outlined)"
+                             OnClick="@(() => _selectedProcesoId = proc.Id)"
+                             Style="@(activeProc
+                                 ? $"background-color:#FFFFFF; border:1.5px solid {TerritorialActual.Color}; color:#0F172A; font-weight:700;"
+                                 : "background-color:#F8FAFC; color:#64748B;")">
+                        <span class="dot mr-2" style="@($"background:{TerritorialActual.Color};")"></span>
+                        @proc.Nombre
+                    </MudChip>
+                }
+            </MudStack>
+
+            <MudGrid Spacing="3">
+                @foreach (var miembro in TerritorialActual.Equipo)
+                {
+                    <MudItem xs="12" sm="6" lg="3">
+                        <MudPaper Elevation="0" Class="pa-3 team-card">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                                <MudAvatar Size="Size.Large" Style="background-color:#1B365D; color:#FFFFFF; font-weight:700;">
+                                    @miembro.Iniciales
+                                </MudAvatar>
+                                <div style="min-width:0;">
+                                    <span class="role-badge" style="@($"background:{miembro.RolBg}; color:{miembro.RolColor};")">
+                                        @miembro.Rol
+                                    </span>
+                                    <MudText Typo="Typo.body2" Style="font-weight:700; color:#0F172A;" Class="text-truncate mt-1">
+                                        @miembro.Nombre
+                                    </MudText>
+                                    <MudText Typo="Typo.caption" Style="color:#64748B;" Class="text-truncate d-block">
+                                        @miembro.Correo
+                                    </MudText>
+                                </div>
+                            </MudStack>
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudPaper>
+
+        @* Leyenda interactiva inferior de las territoriales *@
+        <MudPaper Elevation="0" Class="pa-4 sgdrc-card">
+            <MudGrid AlignItems="AlignItems.Center" Spacing="2">
+                <MudItem xs="12" lg="3">
+                    <MudText Typo="Typo.caption" Style="font-weight:700; color:#0F172A; display:block;">
+                        Identidad de las territoriales
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color:#94A3B8; font-size:0.7rem;">
+                        Color oficial asociado a cada región de cobertura ESAP
+                    </MudText>
+                </MudItem>
+                <MudItem xs="12" lg="9">
+                    <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1">
+                        @foreach (var t in EsapTerritorialCatalog.Territories)
+                        {
+                            var isSel = t.Id == _selectedTerritorialId;
+                            <button type="button"
+                                    class="legend-pill @(isSel ? "legend-pill-active" : "")"
+                                    style="@(isSel ? $"border-color:{t.Color}; background-color:#F8FAFC;" : "")"
+                                    @onclick="@(() => SeleccionarTerritorial(t.Id))">
+                                <span class="legend-dot" style="@($"background:{t.Color};")"></span>
+                                <span>@t.Name</span>
+                            </button>
+                        }
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+    else
+    {
+        <MudPaper Elevation="0" Class="pa-6 sgdrc-card">
+            <MudText Typo="Typo.h6" Style="font-weight:700; color:#0F172A;">
+                Histórico de Registros Calificados — @TerritorialActual.Name
+            </MudText>
+            <MudText Typo="Typo.body2" Style="color:#64748B;" Class="mt-1">
+                Resoluciones MEN, radicaciones SACES y vigencias históricas asociadas a esta dirección territorial.
+            </MudText>
+        </MudPaper>
+    }
+</MudStack>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private int _vistaActiva = 0;
+    private string _selectedTerritorialId = "central";
+    private string _selectedProcesoId = "p1";
+
+    private TerritorialEsapInfo TerritorialActual =>
+        EsapTerritorialCatalog.Territories.First(t => t.Id == _selectedTerritorialId);
+
+    private int TotalAlertas =>
+        EsapTerritorialCatalog.Territories.Sum(t => t.Alertas);
+
+    private void SeleccionarTerritorial(string id)
+    {
+        if (EsapTerritorialCatalog.Territories.Any(t => t.Id == id))
+        {
+            _selectedTerritorialId = id;
+            _selectedProcesoId = TerritorialActual.Procesos.FirstOrDefault()?.Id ?? string.Empty;
+        }
+    }
+}

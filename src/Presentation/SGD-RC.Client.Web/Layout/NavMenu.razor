@@ -1,9 +1,20 @@
 ﻿<MudNavMenu>
-    <MudNavLink Href="/" Match="NavLinkMatch.All" ActiveClass="">Dashboard</MudNavLink>
-    <MudNavLink Href="/counter" Match="NavLinkMatch.Prefix">Servers</MudNavLink>
-    <MudNavGroup Title="Settings" Expanded="true">
-        <MudNavLink Href="/users" Match="NavLinkMatch.Prefix">Users</MudNavLink>
-        <MudNavLink Href="/security" Match="NavLinkMatch.Prefix">Security</MudNavLink>
-    </MudNavGroup>
-    <MudNavLink Href="/weather" Match="NavLinkMatch.Prefix">About</MudNavLink>
-</MudNavMenu>
+    <MudNavLink Href="/dashboard" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard" ActiveClass="esap-menu-active">
+        Dashboard
+    </MudNavLink>
+    <MudNavLink Href="/mapa-territorial" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Map" ActiveClass="esap-menu-active">
+        Mapa territorial
+    </MudNavLink>
+    <MudNavLink Href="/programas-academicos" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Outlined.School" ActiveClass="esap-menu-active">
+        Programas académicos
+    </MudNavLink>
+    <MudNavLink Href="/expedientes" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Outlined.FolderOpen" ActiveClass="esap-menu-active">
+        Expedientes
+    </MudNavLink>
+    <MudNavLink Href="/counter" Match="NavLinkMatch.Prefix" ActiveClass="esap-menu-active">Servers</MudNavLink>
+    @* <MudNavGroup Title="Settings" Expanded="true">
+        <MudNavLink Href="/users" Match="NavLinkMatch.Prefix" ActiveClass="esap-menu-active">Users</MudNavLink>
+        <MudNavLink Href="/security" Match="NavLinkMatch.Prefix" ActiveClass="esap-menu-active">Security</MudNavLink>
+    </MudNavGroup> *@
+    <MudNavLink Href="/weather" Match="NavLinkMatch.Prefix" ActiveClass="esap-menu-active">About</MudNavLink>
+</MudNavMenu>       

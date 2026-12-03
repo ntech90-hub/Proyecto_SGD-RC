@@ -1,0 +1,217 @@
+﻿@page "/programas-academicos"
+@using MudBlazor
+
+<PageTitle>Programas académicos — SGDRC</PageTitle>
+
+<MudStack Spacing="4">
+    @* Encabezado principal y acción de creación *@
+    <MudGrid AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+        <MudItem xs="12" sm="8">
+            <MudText Typo="Typo.overline" Style="font-weight:700; letter-spacing:0.08em; color:#1D4ED8;">
+                GESTIÓN ACADÉMICA
+            </MudText>
+            <MudText Typo="Typo.h4" Style="font-weight:800; color:#1B365D;">
+                Programas académicos
+            </MudText>
+            <MudText Typo="Typo.body2" Style="color:#64748B;">
+                Oferta académica y estado de sus registros calificados.
+            </MudText>
+        </MudItem>
+        <MudItem xs="12" sm="4">
+            <MudButton Variant="Variant.Filled"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="AbrirNuevoPrograma"
+                       Style="background-color:#1565C0; color:#FFFFFF; text-transform:none; font-weight:600; border-radius:8px; padding:8px 18px;">
+                Nuevo programa
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+
+    @* Barra de filtros y exportación *@
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+        <MudTextField T="string"
+                      @bind-Value="_searchText"
+                      Placeholder="Buscar por nombre o código SNIES..."
+                      Variant="Variant.Outlined"
+                      Margin="Margin.Dense"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      Immediate="true"
+                      Class="sgdrc-input"
+                      Style="min-width:300px; max-width:380px; background:#FFFFFF;" />
+
+        <MudSelect T="string"
+                   @bind-Value="_selectedTerritorial"
+                   Variant="Variant.Outlined"
+                   Margin="Margin.Dense"
+                   Dense="true"
+                   Class="sgdrc-input"
+                   Style="width:165px; background:#FFFFFF;">
+            <MudSelectItem Value="@("Todas")">Todas</MudSelectItem>
+            <MudSelectItem Value="@("Sede Central")">Sede Central</MudSelectItem>
+            <MudSelectItem Value="@("Antioquia")">Antioquia</MudSelectItem>
+            <MudSelectItem Value="@("Tolima")">Tolima</MudSelectItem>
+            <MudSelectItem Value="@("Santander")">Santander</MudSelectItem>
+            <MudSelectItem Value="@("Valle del Cauca")">Valle del Cauca</MudSelectItem>
+        </MudSelect>
+
+        <MudButton Variant="Variant.Outlined"
+                   StartIcon="@Icons.Material.Outlined.Download"
+                   OnClick="ExportarProgramas"
+                   Style="background:#FFFFFF; border-color:#E2E8F0; color:#1E293B; text-transform:none; font-weight:600; border-radius:8px; height:40px;">
+            Exportar
+        </MudButton>
+    </MudStack>
+
+    @* Tabla de programas académicos *@
+    <MudPaper Elevation="0" Class="sgdrc-table-card">
+        <MudTable Items="@ProgramasFiltrados"
+                  Hover="true"
+                  Elevation="0"
+                  Breakpoint="Breakpoint.Sm"
+                  Class="sgdrc-programas-table">
+            <HeaderContent>
+                <MudTh>PROGRAMA</MudTh>
+                <MudTh>NIVEL / MODALIDAD</MudTh>
+                <MudTh>TERRITORIAL</MudTh>
+                <MudTh>AVANCE</MudTh>
+                <MudTh>ESTADO</MudTh>
+                <MudTh Style="width:64px;"></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="PROGRAMA">
+                    <MudText Typo="Typo.body2" Style="font-weight:700; color:#0F172A;">
+                        @context.Nombre
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color:#94A3B8;">
+                        SNIES @context.Snies
+                    </MudText>
+                </MudTd>
+
+                <MudTd DataLabel="NIVEL / MODALIDAD">
+                    <MudText Typo="Typo.body2" Style="color:#334155;">
+                        @context.Nivel
+                    </MudText>
+                    <MudText Typo="Typo.caption" Style="color:#94A3B8;">
+                        @context.Modalidad
+                    </MudText>
+                </MudTd>
+
+                <MudTd DataLabel="TERRITORIAL">
+                    <span class="territorial-pill"
+                          style="@($"background:{context.TerritorialBg}; color:{context.TerritorialText}; border-color:{context.TerritorialBorder};")">
+                        <span class="pill-dot" style="@($"background:{context.TerritorialDot};")"></span>
+                        @context.Territorial
+                    </span>
+                </MudTd>
+
+                <MudTd DataLabel="AVANCE">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudProgressLinear Value="@context.Avance"
+                                           Rounded="true"
+                                           Size="Size.Small"
+                                           Style="width:88px; height:6px; background-color:#E2E8F0;"
+                                           Class="sgdrc-progress-navy" />
+                        <MudText Typo="Typo.caption" Style="font-weight:600; color:#475569; min-width:32px;">
+                            @($"{context.Avance}%")
+                        </MudText>
+                    </MudStack>
+                </MudTd>
+
+                <MudTd DataLabel="ESTADO">
+                    <span class="estado-badge"
+                          style="@($"background:{context.EstadoBg}; color:{context.EstadoText};")">
+                        @context.Estado
+                    </span>
+                </MudTd>
+
+                <MudTd Style="text-align:right;">
+                    <MudIconButton Icon="@Icons.Material.Filled.ArrowForward"
+                                   Size="Size.Small"
+                                   OnClick="@(() => VerDetalle(context))"
+                                   Style="background-color:#F1F5F9; color:#1D4ED8; width:30px; height:30px;" />
+                </MudTd>
+            </RowTemplate>
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2" Class="pa-4" Style="color:#64748B;">
+                    No se encontraron programas con los filtros aplicados.
+                </MudText>
+            </NoRecordsContent>
+        </MudTable>
+
+        <div class="pa-4" style="border-top:1px solid #F1F5F9;">
+            <MudText Typo="Typo.caption" Style="color:#94A3B8;">
+                Mostrando @ProgramasFiltrados.Count() de @_programas.Count programas
+            </MudText>
+        </div>
+    </MudPaper>
+</MudStack>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [Inject] private ISnackbar Snackbar { get; set; } = default!;
+
+    private string _searchText = string.Empty;
+    private string _selectedTerritorial = "Todas";
+
+    public record ProgramaAcademicoItem(
+        string Snies,
+        string Nombre,
+        string Nivel,
+        string Modalidad,
+        string Territorial,
+        string TerritorialBg,
+        string TerritorialBorder,
+        string TerritorialDot,
+        string TerritorialText,
+        int Avance,
+        string Estado,
+        string EstadoBg,
+        string EstadoText
+    );
+
+    private readonly List<ProgramaAcademicoItem> _programas =
+    [
+        new("110542", "Maestría en Administración Pública", "Maestría", "Virtual",
+            "Sede Central", "#EFF6FF", "#BFDBFE", "#1D4ED8", "#1E3A8A",
+            84, "EN REVISIÓN", "#EFF6FF", "#1D4ED8"),
+
+        new("102833", "Administración Pública Territorial", "Pregrado", "Presencial",
+            "Antioquia", "#ECFEFF", "#A5F3FC", "#06B6D4", "#155E75",
+            67, "EN ELABORACIÓN", "#F1F5F9", "#475569"),
+
+        new("106218", "Especialización en Gestión Pública", "Especialización", "Distancia",
+            "Tolima", "#F8FAFC", "#E2E8F0", "#A8A29E", "#334155",
+            92, "POR RADICAR", "#FFFBEB", "#B45309"),
+
+        new("107415", "Especialización en Proyectos de Desarrollo", "Especialización", "Virtual",
+            "Santander", "#FFFBEB", "#FDE68A", "#F59E0B", "#92400E",
+            48, "EN ELABORACIÓN", "#F1F5F9", "#475569"),
+
+        new("101996", "Administración Pública", "Pregrado", "Presencial",
+            "Valle del Cauca", "#EFF6FF", "#BFDBFE", "#1E3A8A", "#1E3A8A",
+            76, "EN REVISIÓN", "#EFF6FF", "#1D4ED8")
+    ];
+
+    private IEnumerable<ProgramaAcademicoItem> ProgramasFiltrados =>
+        _programas.Where(p =>
+            (_selectedTerritorial == "Todas" || p.Territorial.Equals(_selectedTerritorial, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(_searchText) ||
+             p.Nombre.Contains(_searchText, StringComparison.OrdinalIgnoreCase) ||
+             p.Snies.Contains(_searchText, StringComparison.OrdinalIgnoreCase)));
+
+    private void AbrirNuevoPrograma()
+    {
+        Snackbar.Add("Abriendo formulario de nuevo registro calificado...", Severity.Info);
+    }
+
+    private void ExportarProgramas()
+    {
+        Snackbar.Add($"Exportando {ProgramasFiltrados.Count()} programas académicos...", Severity.Success);
+    }
+
+    private void VerDetalle(ProgramaAcademicoItem programa)
+    {
+        Navigation.NavigateTo($"/expedientes/{programa.Snies}");
+    }
+}

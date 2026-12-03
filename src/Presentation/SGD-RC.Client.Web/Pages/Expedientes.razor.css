@@ -1,0 +1,43 @@
+.sgdrc-summary-bar {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.summary-item {
+    padding: 16px 20px;
+    cursor: pointer;
+    border-right: 1px solid #F1F5F9;
+    transition: background-color 0.15s ease;
+}
+
+    .summary-item:hover {
+        background-color: #F8FAFC;
+    }
+
+.sgdrc-exp-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+}
+
+::deep .sgdrc-exp-progress .mud-progress-linear-bar {
+    background-color: #1B365D !important;
+}
+
+.tramite-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}

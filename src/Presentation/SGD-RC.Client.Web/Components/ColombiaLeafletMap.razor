@@ -1,0 +1,84 @@
+﻿@using System.Text.Json
+@using SGD_RC.Client.Web.Models
+@inject IJSRuntime JS
+@inject HttpClient Http
+@implements IAsyncDisposable
+
+<div class="colombia-map-wrapper">
+    <div id="@_elementId" class="leaflet-map"></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string SelectedId { get; set; } = "central";
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+
+    private readonly string _elementId = $"colombia-map-{Guid.NewGuid():N}";
+    private DotNetObjectReference<ColombiaLeafletMap>? _dotNetRef;
+    private bool _initialized;
+    private string? _lastSelectedId;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            object? geoJsonObj = null;
+
+            try
+            {
+                var rawJson = await Http.GetStringAsync("data/colombia-departments.json");
+                geoJsonObj = JsonSerializer.Deserialize<JsonElement>(rawJson);
+            }
+            catch
+            {
+                // Si aún no se ha copiado el archivo GeoJSON, renderiza marcadores circulares sin fallar
+            }
+
+            var payload = new
+            {
+                selectedId = SelectedId,
+                territories = EsapTerritorialCatalog.Territories.Select(t => new
+                {
+                    id = t.Id,
+                    name = t.Name,
+                    color = t.Color,
+                    cases = t.Cases
+                }),
+                departmentTerritory = EsapTerritorialCatalog.DepartmentTerritory,
+                territoryCoordinates = EsapTerritorialCatalog.Territories.ToDictionary(t => t.Id, t => t.Coordinates),
+                geoJson = geoJsonObj
+            };
+
+            await JS.InvokeVoidAsync("sgdrcColombiaMap.render", _elementId, payload, _dotNetRef);
+            _initialized = true;
+            _lastSelectedId = SelectedId;
+        }
+        else if (_initialized && _lastSelectedId != SelectedId)
+        {
+            _lastSelectedId = SelectedId;
+            await JS.InvokeVoidAsync("sgdrcColombiaMap.updateSelection", _elementId, SelectedId);
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnTerritorySelectedFromJs(string territoryId)
+    {
+        if (OnSelect.HasDelegate)
+        {
+            await OnSelect.InvokeAsync(territoryId);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_initialized)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("sgdrcColombiaMap.dispose", _elementId);
+            }
+            catch { }
+        }
+        _dotNetRef?.Dispose();
+    }
+}

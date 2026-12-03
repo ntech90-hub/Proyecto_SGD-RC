@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\Shared\SGD-RC.Shared\SGD-RC.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\Data\" />
+  </ItemGroup>
+
 </Project>
