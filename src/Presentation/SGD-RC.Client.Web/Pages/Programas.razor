@@ -1,0 +1,75 @@
+@page "/programas"
+@using SGD_RC.Client.Web.Services
+
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-8">
+    <MudText Typo="Typo.h3" Class="mb-6">Programas Académicos</MudText>
+    
+    <MudPaper Elevation="3" Class="pa-4">
+        <MudTable T="SGD_RC.Shared.Models.Program" Items="@programs" Hover="true" Breakpoint="Breakpoint.Sm" Dense="true" Striped="true">
+            <HeaderContent>
+                <MudTh>SNIES</MudTh>
+                <MudTh>Nombre del Programa</MudTh>
+                <MudTh>Nivel</MudTh>
+                <MudTh>Modo</MudTh>
+                <MudTh>Región</MudTh>
+                <MudTh>Progreso</MudTh>
+                <MudTh>Estado</MudTh>
+                <MudTh>Resolución</MudTh>
+                <MudTh>Créditos</MudTh>
+                <MudTh>Duración</MudTh>
+                <MudTh>Título</MudTh>
+                <MudTh>Sede</MudTh>
+                <MudTh>Admisión</MudTh>
+                <MudTh>Acreditado</MudTh>
+                <MudTh>Siguiente Eval.</MudTh>
+                <MudTh>Creado</MudTh>
+                <MudTh>Área</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="SNIES">@context.Snies</MudTd>
+                <MudTd DataLabel="Nombre">@context.Name</MudTd>
+                <MudTd DataLabel="Nivel">@context.Level</MudTd>
+                <MudTd DataLabel="Modo">@context.Mode</MudTd>
+                <MudTd DataLabel="Región">@context.Region</MudTd>
+                <MudTd DataLabel="Progreso">@context.Progress%</MudTd>
+                <MudTd DataLabel="Estado">
+                    <MudChip T="string" Color="@GetStatusColor(context.Status)" Size="Size.Small">@context.Status</MudChip>
+                </MudTd>
+                <MudTd DataLabel="Resolución">@context.Resolution</MudTd>
+                <MudTd DataLabel="Créditos">@context.Credits</MudTd>
+                <MudTd DataLabel="Duración">@context.Duration</MudTd>
+                <MudTd DataLabel="Título">@context.Title</MudTd>
+                <MudTd DataLabel="Sede">@context.City</MudTd>
+                <MudTd DataLabel="Admisión">@context.Admission</MudTd>
+                <MudTd DataLabel="Acreditado">@context.Accredited</MudTd>
+                <MudTd DataLabel="Siguiente Eval.">@context.NextEvaluation</MudTd>
+                <MudTd DataLabel="Creado">@context.Created</MudTd>
+                <MudTd DataLabel="Área">@context.Area</MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [Inject] private IProgramService iProgramService { get; set; } = default!;
+    
+    private List<SGD_RC.Shared.Models.Program> programs = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var p = await iProgramService.GetProgramsAsync();
+        programs = p.ToList();
+    }
+
+    private Color GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Vigente" => Color.Success,
+            "En proceso MEN" => Color.Warning,
+            "Desarrollando documento" => Color.Info,
+            _ => Color.Default
+        };
+    }
+}

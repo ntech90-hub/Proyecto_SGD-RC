@@ -4,13 +4,17 @@ using Sgdrc.Shared.Contracts.Errors;
 
 namespace Sgdrc.Api.Middleware;
 
-public sealed class ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddleware> logger)
+public sealed class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionHandlingMiddleware> _logger;
 
-    public ExceptionHandlingMiddleware(RequestDelegate next)
+    public ExceptionHandlingMiddleware(
+        RequestDelegate next,
+        ILogger<ExceptionHandlingMiddleware> logger)
     {
         _next = next;
+        _logger = logger;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -21,7 +25,7 @@ public sealed class ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddlew
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Ocurrió una excepción no controlada.");
+            _logger.LogError(exception, "Ocurrió una excepción no controlada.");
             await HandleExceptionAsync(context, exception);
         }
     }

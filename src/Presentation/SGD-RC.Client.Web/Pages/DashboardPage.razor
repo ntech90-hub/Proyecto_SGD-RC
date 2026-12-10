@@ -1,0 +1,123 @@
+﻿@page "/dashboard"
+@using SGD_RC.Client.Web.Services
+@using SGD_RC.Shared.Dashboard
+@inject IDashboardQueryService QueryService
+@inject IDialogService DialogService
+@inject NavigationManager Nav
+
+<PageTitle>SGDRC · Tablero Ejecutivo</PageTitle>
+
+<div class="d-flex flex-wrap justify-space-between align-end gap-3 mb-4">
+    <div>
+        <MudText Typo="Typo.overline" Color="Color.Primary">VISTA NACIONAL · PROGRAMAS ACADÉMICOS</MudText>
+        <MudText Typo="Typo.h4" Style="font-weight:700;">@HeadingTitle</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@HeadingSubtitle</MudText>
+    </div>
+    <MudSelect T="string" Label="Territorial" Variant="Variant.Outlined" Dense="true"
+               @bind-Value="_selectedRegion" Style="min-width:220px;">
+        @foreach (var region in QueryService.GetTerritories())
+        {
+            <MudSelectItem Value="@region">@region</MudSelectItem>
+        }
+    </MudSelect>
+</div>
+
+<DashboardViewSwitcher ActiveView="@_activeView"
+                       OnSelectView="@OnViewChanged"
+                       OnOpenCalendar="@OpenCalendarDialogAsync" />
+
+@switch (_activeView)
+{
+    case DashboardViewType.Registro:
+        <RegistroCalificadoDashboard Kpis="@CurrentKpis"
+                                       OnKpiAction="@HandleKpiActionAsync"
+                                       OnOpenExpirationAlerts="@OpenExpirationAlertsDialogAsync"
+                                       OnNavigate="@NavigateToSection" />
+        break;
+    case DashboardViewType.Acreditacion:
+        <AcreditacionDashboard Kpis="@CurrentKpis"
+                               SelectedSnies="@AccreditationSnies"
+                               OnKpiAction="@HandleKpiActionAsync" />
+        break;
+    case DashboardViewType.Autoevaluacion:
+        <AutoevaluacionDashboard Kpis="@CurrentKpis"
+                                  OnKpiAction="@HandleKpiActionAsync" />
+        break;
+}
+
+@code {
+    [Parameter, SupplyParameterFromQuery(Name = "view")]
+    public string? InitialViewQuery { get; set; }
+
+    [Parameter, SupplyParameterFromQuery(Name = "snies")]
+    public string? AccreditationSnies { get; set; }
+
+    private DashboardViewType _activeView = DashboardViewType.Registro;
+    private string _selectedRegion = "Todas las territoriales";
+
+    protected override void OnParametersSet()
+    {
+        if (Enum.TryParse<DashboardViewType>(InitialViewQuery, ignoreCase: true, out var parsed))
+            _activeView = parsed;
+    }
+
+    private IReadOnlyList<DashboardKpiItem> CurrentKpis =>
+        QueryService.GetKpis(_activeView, _selectedRegion);
+
+    private string HeadingTitle => _activeView switch
+    {
+        DashboardViewType.Acreditacion => "Tablero de Acreditación",
+        DashboardViewType.Autoevaluacion => "Tablero de Autoevaluación y Autorregulación",
+        _ => "Tablero de Registro Calificado"
+    };
+
+    private string HeadingSubtitle => _activeView switch
+    {
+        DashboardViewType.Acreditacion => "Vigencias, resoluciones, SACES-CNA y planes de mejoramiento de programas acreditables.",
+        DashboardViewType.Autoevaluacion => "Planeación de etapas, periodos académicos y ciclos de mejoramiento continuo.",
+        _ => "Seguimiento del documento maestro, revisiones, cargue y proceso ante el MEN."
+    };
+
+    private void OnViewChanged(DashboardViewType view) => _activeView = view;
+
+    private async Task OpenCalendarDialogAsync(DashboardViewType view)
+    {
+        _activeView = view;
+        var parameters = new DialogParameters<AcademicCalendarDialog>
+        {
+            { x => x.Calendar, QueryService.GetCalendar(view) }
+        };
+        await DialogService.ShowAsync<AcademicCalendarDialog>(
+            null,
+            parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
+    }
+
+    private async Task OpenExpirationAlertsDialogAsync()
+    {
+        var parameters = new DialogParameters<ExpirationAlertsDialog>
+        {
+            { x => x.Groups, QueryService.GetExpirationAlerts() }
+        };
+        await DialogService.ShowAsync<ExpirationAlertsDialog>(
+            null,
+            parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
+    }
+
+    private async Task HandleKpiActionAsync(string actionKey)
+    {
+        if (actionKey == "alertas")
+        {
+            await OpenExpirationAlertsDialogAsync();
+            return;
+        }
+
+        if (actionKey is "accredited" or "eligible" or "report" or "plans")
+            return;
+
+        NavigateToSection(actionKey);
+    }
+
+    private void NavigateToSection(string section) => Nav.NavigateTo($"/{section}");
+}

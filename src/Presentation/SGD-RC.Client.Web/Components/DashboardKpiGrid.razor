@@ -1,0 +1,34 @@
+﻿@using SGD_RC.Shared.Dashboard
+
+<MudGrid Spacing="3" Class="mb-5">
+    @foreach (var kpi in Items)
+    {
+        <MudItem xs="12" sm="6" lg="3">
+            <MudPaper Elevation="0" Class="pa-4 border rounded-lg">
+                <MudButton FullWidth="true"
+                           Variant="Variant.Text"
+                           Class="pa-0 justify-start text-left"
+                           OnClick="@(() => OnKpiClick.InvokeAsync(kpi.ActionKey))">
+                    <div class="d-flex align-center justify-space-between w-100">
+                        <div class="d-flex align-center gap-3">
+                            <MudAvatar Color="@kpi.Tone" Variant="Variant.Filled" Rounded="true">
+                                <MudIcon Icon="@kpi.icon" />
+                            </MudAvatar>
+                            <div>
+                                <MudText Typo="Typo.h5" Style="font-weight:700;">@kpi.Value</MudText>
+                                <MudText Typo="Typo.body2" Style="font-weight:600;">@kpi.Label</MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">@kpi.Note</MudText>
+                            </div>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Color="Color.Secondary" />
+                    </div>
+                </MudButton>
+            </MudPaper>
+        </MudItem>
+    }
+</MudGrid>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DashboardKpiItem> Items { get; set; } = [];
+    [Parameter] public EventCallback<string> OnKpiClick { get; set; }
+}

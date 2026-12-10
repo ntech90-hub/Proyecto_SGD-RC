@@ -1,0 +1,54 @@
+﻿@using SGD_RC.Shared.Dashboard
+
+<MudPaper Elevation="0" Class="pa-2 mb-5 border rounded-lg">
+    <MudGrid Spacing="2">
+        @foreach (var item in Options)
+        {
+            var isSelected = ActiveView == item.View;
+            <MudItem xs="12" md="4">
+                <MudPaper Elevation="@(isSelected ? 2 : 0)"
+                          Class="@($"pa-3 rounded-lg {(isSelected ? "mud-theme-primary" : "border")}")">
+                    <div class="d-flex align-center justify-space-between gap-2 mb-2">
+                        <MudButton Variant="Variant.Text"
+                                   Color="@(isSelected ? Color.Inherit : Color.Default)"
+                                   Class="pa-0 justify-start flex-grow-1 text-left"
+                                   OnClick="@(() => OnSelectView.InvokeAsync(item.View))">
+                            <MudAvatar Size="Size.Small"
+                                       Color="@(isSelected ? Color.Secondary : Color.Default)"
+                                       Class="mr-3">
+                                @item.Number
+                            </MudAvatar>
+                            <div>
+                                <MudText Typo="Typo.subtitle2" Style="font-weight:700;">@item.Title</MudText>
+                                <MudText Typo="Typo.caption">@item.Subtitle</MudText>
+                            </div>
+                        </MudButton>
+                    </div>
+                    <MudButton FullWidth="true"
+                               Variant="@(isSelected ? Variant.Filled : Variant.Outlined)"
+                               Color="@(isSelected ? Color.Inherit : Color.Default)"
+                               Size="Size.Small"
+                               StartIcon="@Icons.Material.Filled.CalendarMonth"
+                               OnClick="@(() => OnOpenCalendar.InvokeAsync(item.View))">
+                        Ver calendario
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        }
+    </MudGrid>
+</MudPaper>
+
+@code {
+    [Parameter] public DashboardViewType ActiveView { get; set; }
+    [Parameter] public EventCallback<DashboardViewType> OnSelectView { get; set; }
+    [Parameter] public EventCallback<DashboardViewType> OnOpenCalendar { get; set; }
+
+    private sealed record SwitchOption(DashboardViewType View, string Number, string Title, string Subtitle);
+
+    private static readonly SwitchOption[] Options =
+    [
+        new(DashboardViewType.Registro, "01", "Registro Calificado", "Documento maestro y MEN"),
+        new(DashboardViewType.Acreditacion, "02", "Acreditación", "SACES-CNA y vigencias"),
+        new(DashboardViewType.Autoevaluacion, "03", "Autoevaluación y Autorregulación", "Etapas y mejoramiento")
+    ];
+}

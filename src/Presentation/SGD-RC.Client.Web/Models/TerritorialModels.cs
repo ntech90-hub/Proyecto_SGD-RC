@@ -1,4 +1,4 @@
-﻿namespace SGD_RC.Client.Web.Models;
+﻿namespace SGD_RC.Shared.Models;
 
 public record ProcesoTerritorialItem(string Id, string Nombre, string Tipo);
 
