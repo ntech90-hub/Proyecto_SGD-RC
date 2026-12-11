@@ -46,13 +46,13 @@ export class DocumentsApi {
     conditionLabel: string;
     title: string;
     file: File;
-    subseriesId?: number;
-    documentTypeId?: number;
+    subseriesId: number;
+    documentTypeId: number;
   }): Observable<UploadDocumentApiResponse> {
     const form = new FormData();
     form.append('expedienteId', input.expedienteId);
-    form.append('subseriesId', String(input.subseriesId ?? 1));
-    form.append('documentTypeId', String(input.documentTypeId ?? 1));
+    form.append('subseriesId', String(input.subseriesId));
+    form.append('documentTypeId', String(input.documentTypeId));
     form.append('subseriesCode', input.subseriesCode);
     form.append('docTypeCode', input.docTypeCode);
     form.append('conditionLabel', input.conditionLabel);

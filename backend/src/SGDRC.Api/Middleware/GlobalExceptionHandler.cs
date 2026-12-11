@@ -11,6 +11,12 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
         Exception exception,
         CancellationToken cancellationToken)
     {
+        if (httpContext.RequestAborted.IsCancellationRequested)
+        {
+            logger.LogDebug(exception, "La solicitud fue cancelada por el cliente; se omite la respuesta de error.");
+            return true;
+        }
+
         var (status, title, code) = exception switch
         {
             DomainException dex => (dex.HttpStatusCode, dex.ErrorCode, dex.ErrorCode),

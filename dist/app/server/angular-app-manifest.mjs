@@ -12,9 +12,9 @@ export default {
 ],
   entryPointToBrowserMapping: undefined,
   assets: {
-    "index.csr.html": {size: 10025, hash: "8caa8982b5ced7e012638033be06c4d8971f8609f41c50a88893e402cb21fdbe", text: () => import("./assets-chunks/index_csr_html.mjs").then(m => m.default)},
-    "index.server.html": {size: 2435, hash: "68c687bcbd7de7cfd1f6e33e41b6e1ca97199c04fe789ddf893f278a1f868db2", text: () => import("./assets-chunks/index_server_html.mjs").then(m => m.default)},
-    "index.html": {size: 21712, hash: "d26e95fcf7c2a35f7d012466cf49c90d7c8e7a13c051244c4be35f1f95a70493", text: () => import("./assets-chunks/index_html.mjs").then(m => m.default)},
-    "styles-HF53ALCH.css": {size: 106815, hash: "lpM2JHDMG4s", text: () => import("./assets-chunks/styles-HF53ALCH_css.mjs").then(m => m.default)}
+    "index.csr.html": {size: 10126, hash: "c7040cd079e5c61b8a08e04160eb672d3560bd1e1a892c2c4b88512ca25a82c5", text: () => import("./assets-chunks/index_csr_html.mjs").then(m => m.default)},
+    "index.server.html": {size: 2435, hash: "2437b97980d40e5aeca141413d1f0d7eaca455d4cdf3da287c915d7f60db30c4", text: () => import("./assets-chunks/index_server_html.mjs").then(m => m.default)},
+    "index.html": {size: 21819, hash: "00ac6ba313bc859dcc008a2a9a83d34769129e7c0f5dc633f137807ebe734601", text: () => import("./assets-chunks/index_html.mjs").then(m => m.default)},
+    "styles-CEPSSXRC.css": {size: 107653, hash: "uNQYXuAr0rU", text: () => import("./assets-chunks/styles-CEPSSXRC_css.mjs").then(m => m.default)}
   },
 };

@@ -187,6 +187,6 @@ public sealed class MigrationController(
 }
 
 public sealed record ClassifyLegacyDto(
-    [property: Required] string FileId,
-    [property: Required] string ExpedienteCode,
-    [property: Required] string SubseriesType);
+    [param: Required] string FileId,
+    [param: Required] string ExpedienteCode,
+    [param: Required] string SubseriesType);

@@ -169,6 +169,15 @@ export interface ContractorItem {
   active: boolean;
 }
 
+export interface TrdDocumentTypeItem {
+  id: number;
+  subseriesId: number;
+  codeAcronym: string;
+  name: string;
+  sacesProcedure?: string | null;
+  isMandatory: boolean;
+}
+
 export interface TrdSubseriesItem {
   id?: number;
   code: string;
@@ -179,6 +188,7 @@ export interface TrdSubseriesItem {
   extensions: string;
   types: string[];
   example: string;
+  documentTypes?: TrdDocumentTypeItem[];
 }
 
 export interface RbacRow {

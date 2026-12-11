@@ -100,8 +100,8 @@ public sealed class TrdController(
 }
 
 public sealed record CreateSubseriesDto(
-    [property: Required] string Code,
-    [property: Required, MinLength(4)] string Name,
-    [property: Range(1, 50)] short RetentionGestion,
-    [property: Range(1, 80)] short RetentionCentral,
-    [property: Required] string Disposition);
+    [param: Required] string Code,
+    [param: Required, MinLength(4)] string Name,
+    [param: Range(1, 50)] short RetentionGestion,
+    [param: Range(1, 80)] short RetentionCentral,
+    [param: Required] string Disposition);

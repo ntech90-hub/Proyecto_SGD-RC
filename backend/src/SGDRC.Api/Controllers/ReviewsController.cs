@@ -141,7 +141,7 @@ public sealed class ReviewsController(IMediator mediator, SgdrcDbContext db) : C
     private sealed record AcademicProgramRef(string Name);
 }
 
-public sealed record ReturnDocumentDto([property: Required, MinLength(15)] string Observation);
+public sealed record ReturnDocumentDto([param: Required, MinLength(15)] string Observation);
 
 public sealed record ApproveDocumentDto(string? ApprovalNote);
 

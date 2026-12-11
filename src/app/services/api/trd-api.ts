@@ -3,11 +3,32 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { TrdSubseriesItem } from '../../models/sgdrc.models';
 
+export interface TrdDocumentTypeDto {
+  id: number;
+  subseriesId: number;
+  codeAcronym: string;
+  name: string;
+  sacesProcedure: string | null;
+  isMandatory: boolean;
+}
+
+export interface TrdSubseriesDto {
+  id: number;
+  seriesId: number;
+  code: string;
+  name: string;
+  retentionGestion: number;
+  retentionCentral: number;
+  finalDisposition: string;
+  allowedExtensions: string;
+  documentTypes: TrdDocumentTypeDto[];
+}
+
 export interface TrdSeriesDto {
   id: number;
   code: string;
   name: string;
-  subseries: TrdSubseriesItem[];
+  subseries: TrdSubseriesDto[];
 }
 
 export interface QualityFactorDto {

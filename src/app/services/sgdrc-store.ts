@@ -390,7 +390,19 @@ export class SgdrcStore {
         this.contractors.set(conRes.value);
       }
       if (trdRes.status === 'fulfilled' && trdRes.value.length > 0 && trdRes.value[0].subseries?.length) {
-        this.trdSubseries.set(trdRes.value[0].subseries);
+        const localSubseries = this.trdSubseries();
+        this.trdSubseries.set(trdRes.value[0].subseries.map((subseries) => ({
+          id: subseries.id,
+          code: subseries.code,
+          name: subseries.name,
+          retentionGestion: subseries.retentionGestion,
+          retentionCentral: subseries.retentionCentral,
+          disposition: subseries.finalDisposition,
+          extensions: subseries.allowedExtensions.replaceAll(',', ' · '),
+          types: subseries.documentTypes.map((type) => `${type.codeAcronym} ${type.name}`),
+          example: localSubseries.find((local) => local.code === subseries.code)?.example ?? '',
+          documentTypes: subseries.documentTypes,
+        })));
       }
       if (rolesRes.status === 'fulfilled' && rolesRes.value.length > 0) {
         const mapped: RbacRow[] = rolesRes.value.map((r) => ({
@@ -654,14 +666,19 @@ export class SgdrcStore {
     file: File;
   }): Promise<DocumentItem | null> {
     const exp = this.expedientes().find((e) => e.code === input.expedienteCode) ?? this.expedientes()[0];
-    const subIdx = Math.max(1, this.trdSubseries().findIndex((s) => s.code === input.subseriesCode) + 1);
-    const dtId = Number.parseInt(input.docTypeCode, 10) || 1;
+    const subseries = this.trdSubseries().find((s) => s.code === input.subseriesCode);
+    const documentType = subseries?.documentTypes?.find((type) => type.codeAcronym === input.docTypeCode);
+    if (!subseries?.id || !documentType) {
+      this.notify('El tipo documental seleccionado no está configurado para la subserie TRD. Actualice el árbol TRD e intente nuevamente.');
+      return null;
+    }
+
     try {
       const res = await firstValueFrom(
         this.documentsApi.upload({
           expedienteId: exp.id,
-          subseriesId: subIdx,
-          documentTypeId: dtId,
+          subseriesId: subseries.id,
+          documentTypeId: documentType.id,
           subseriesCode: input.subseriesCode,
           docTypeCode: input.docTypeCode,
           conditionLabel: input.conditionLabel,

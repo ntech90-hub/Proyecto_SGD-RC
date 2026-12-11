@@ -104,9 +104,9 @@ public sealed class ExpedientesController(IMediator mediator, SgdrcDbContext db)
 }
 
 public sealed record OpenExpedienteDto(
-    [property: Required] string SniesCode,
-    [property: Required] string ProcessType,
-    [property: Required] string Region);
+    [param: Required] string SniesCode,
+    [param: Required] string ProcessType,
+    [param: Required] string Region);
 
 public sealed record ExpedienteSummaryDto(
     Guid Id,

@@ -232,7 +232,7 @@ public sealed class DocumentsController(
 
 public sealed record CreateVersionDto(string? ChangeSummary);
 
-public sealed record CreateCommentDto([property: Required, MinLength(3)] string Body);
+public sealed record CreateCommentDto([param: Required, MinLength(3)] string Body);
 
 public sealed record CheckOutResponseDto(Guid DocumentId, DateTimeOffset LockExpiresAtUtc);
 

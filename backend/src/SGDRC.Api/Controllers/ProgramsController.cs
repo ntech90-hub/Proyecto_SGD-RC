@@ -154,13 +154,13 @@ public sealed class ProgramsController(
 }
 
 public sealed record CreateProgramDto(
-    [property: Required, MinLength(4)] string SniesCode,
-    [property: Required, MinLength(5)] string Name,
-    [property: Required] string Level,
-    [property: Required] string Mode,
-    [property: Required] string Region,
-    [property: Required] string Resolution,
-    [property: Range(1, 300)] int Credits);
+    [param: Required, MinLength(4)] string SniesCode,
+    [param: Required, MinLength(5)] string Name,
+    [param: Required] string Level,
+    [param: Required] string Mode,
+    [param: Required] string Region,
+    [param: Required] string Resolution,
+    [param: Range(1, 300)] int Credits);
 
 public sealed record ProgramDto(
     Guid Id,

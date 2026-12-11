@@ -146,11 +146,11 @@ public sealed class ContractorsController(
 }
 
 public sealed record CreateContractorDto(
-    [property: Required, MinLength(4)] string FullName,
-    [property: Required, MinLength(3)] string Username,
-    [property: Required] string ContractNumber,
-    [property: Required] string ProgramName,
-    [property: Required] string Region,
+    [param: Required, MinLength(4)] string FullName,
+    [param: Required, MinLength(3)] string Username,
+    [param: Required] string ContractNumber,
+    [param: Required] string ProgramName,
+    [param: Required] string Region,
     DateOnly StartDate,
     DateOnly EndDate);
 

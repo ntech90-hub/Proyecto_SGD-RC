@@ -186,7 +186,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
         <div class="grid grid-cols-2 gap-3">
           <label class="select-label">
             <span>Subserie TRD *</span>
-            <select formControlName="subseriesCode">
+            <select formControlName="subseriesCode" (change)="onUploadSubseriesChange($event)">
               @for (sub of store.trdSubseries(); track sub.code) {
                 <option [value]="sub.code">{{ sub.code }} · {{ sub.name }}</option>
               }
@@ -195,9 +195,9 @@ import { SgdrcStore } from '../services/sgdrc-store';
           <label class="select-label">
             <span>Tipo documental *</span>
             <select formControlName="docTypeCode">
-              <option value="01">01 · Documento principal / Denominación</option>
-              <option value="02">02 · Justificación / Profesores</option>
-              <option value="03">03 · Aspectos curriculares / Medios</option>
+              @for (type of availableDocumentTypes(); track type.id) {
+                <option [value]="type.codeAcronym">{{ type.codeAcronym }} · {{ type.name }}</option>
+              }
             </select>
           </label>
         </div>
@@ -391,6 +391,11 @@ export class DocumentsPage {
     docTypeCode: ['01', Validators.required],
     conditionLabel: ['01. Denominación', Validators.required],
   });
+  readonly uploadSubseriesCode = signal('10.01');
+
+  readonly availableDocumentTypes = computed(() =>
+    this.store.trdSubseries().find((subseries) => subseries.code === this.uploadSubseriesCode())?.documentTypes ?? [],
+  );
 
   readonly activeExpediente = computed(
     () =>
@@ -490,9 +495,26 @@ export class DocumentsPage {
     this.subseriesFilter.set((event.target as HTMLSelectElement).value);
   }
 
+  onUploadSubseriesChange(event: Event): void {
+    const subseriesCode = (event.target as HTMLSelectElement).value;
+    this.uploadSubseriesCode.set(subseriesCode);
+    const firstType = this.store.trdSubseries().find((subseries) => subseries.code === subseriesCode)?.documentTypes?.[0];
+    this.uploadForm.controls.docTypeCode.setValue(firstType?.codeAcronym ?? '');
+  }
+
   openUpload(): void {
     this.fileError.set('');
     this.selectedFile.set(null);
+
+    const subseries = this.store.trdSubseries().find((item) => item.code === this.uploadForm.controls.subseriesCode.value)
+      ?? this.store.trdSubseries()[0];
+    if (subseries) {
+      this.uploadForm.controls.subseriesCode.setValue(subseries.code);
+      this.uploadSubseriesCode.set(subseries.code);
+      const currentType = subseries.documentTypes?.find((type) => type.codeAcronym === this.uploadForm.controls.docTypeCode.value);
+      this.uploadForm.controls.docTypeCode.setValue(currentType?.codeAcronym ?? subseries.documentTypes?.[0]?.codeAcronym ?? '');
+    }
+
     this.uploadOpen.set(true);
   }
 
@@ -535,6 +557,7 @@ export class DocumentsPage {
           docTypeCode: '01',
           conditionLabel: '01. Denominación',
         });
+        this.uploadSubseriesCode.set('10.01');
       }
     } finally {
       this.uploading.set(false);

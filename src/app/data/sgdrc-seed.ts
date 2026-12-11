@@ -370,11 +370,24 @@ export const INITIAL_CONTRACTORS: ContractorItem[] = [
 ];
 
 export const INITIAL_TRD_SUBSERIES: TrdSubseriesItem[] = [
-  { code: '10.01', name: 'Condiciones de programa', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['01 Denominación', '02 Justificación', '03 Aspectos curriculares'], example: '01_110542_10_1001_01_2026_v0.1.pdf' },
-  { code: '10.02', name: 'Condiciones institucionales', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['01 Selección de estudiantes', '02 Profesores', '03 Medios y recursos'], example: '01_110542_10_1002_01_2026_v0.1.pdf' },
-  { code: '10.03', name: 'Trámites SACES', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['01 Radicado SACES', '02 Resolución MEN', '03 Comunicaciones'], example: '01_110542_10_1003_01_2026_v1.0.pdf' },
-  { code: '10.04', name: 'Índices y cierre FUID', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .xlsx', types: ['01 Índice electrónico', '02 FUID', '03 Acta de cierre'], example: '01_110542_10_1004_02_2026_v1.0.xlsx' },
-  { code: '10.05', name: 'Autoevaluación y Planes de Mejoramiento', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['01 Informe de autoevaluación', '02 Plan de mejoramiento', '03 Evidencia de seguimiento'], example: '01_110542_10_1005_01_2026_v0.1.pdf' },
+  { id: 1, code: '10.01', name: 'Condiciones de programa', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['01 Denominación', '02 Justificación', '03 Aspectos curriculares'], example: '01_110542_10_1001_01_2026_v0.1.pdf', documentTypes: [
+    { id: 1, subseriesId: 1, codeAcronym: '01', name: 'Denominación y Documento Maestro', isMandatory: true },
+    { id: 2, subseriesId: 1, codeAcronym: '02', name: 'Justificación del Programa', isMandatory: true },
+    { id: 3, subseriesId: 1, codeAcronym: '03', name: 'Aspectos Curriculares', isMandatory: true },
+  ] },
+  { id: 2, code: '10.02', name: 'Condiciones institucionales', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['02 Profesores', '03 Medios y recursos'], example: '01_110542_10_1002_02_2026_v0.1.pdf', documentTypes: [
+    { id: 4, subseriesId: 2, codeAcronym: '02', name: 'Profesores y Vinculación', isMandatory: true },
+    { id: 5, subseriesId: 2, codeAcronym: '03', name: 'Medios Educativos y LMS', isMandatory: true },
+  ] },
+  { id: 3, code: '10.03', name: 'Trámites SACES', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['01 Radicado SACES'], example: '01_110542_10_1003_01_2026_v1.0.pdf', documentTypes: [
+    { id: 6, subseriesId: 3, codeAcronym: '01', name: 'Radicado SACES MEN', isMandatory: true },
+  ] },
+  { id: 4, code: '10.04', name: 'Índices y cierre FUID', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .xlsx', types: ['02 FUID'], example: '01_110542_10_1004_02_2026_v1.0.xlsx', documentTypes: [
+    { id: 7, subseriesId: 4, codeAcronym: '02', name: 'Formato Único de Inventario Documental (FUID)', isMandatory: true },
+  ] },
+  { id: 5, code: '10.05', name: 'Autoevaluación y Planes de Mejoramiento', retentionGestion: 5, retentionCentral: 10, disposition: 'Conservación total', extensions: '.pdf · .docx · .xlsx', types: ['01 Informe de autoevaluación'], example: '01_110542_10_1005_01_2026_v0.1.pdf', documentTypes: [
+    { id: 8, subseriesId: 5, codeAcronym: '01', name: 'Informe de Autoevaluación', isMandatory: true },
+  ] },
 ];
 
 export const INITIAL_RBAC_MATRIX: RbacRow[] = [
