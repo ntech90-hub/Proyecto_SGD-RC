@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="Icono SGDRC ESAP">
+  <defs>
+    <linearGradient id="esapBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#002E6D" />
+      <stop offset="100%" stop-color="#0F62AC" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#esapBg)" />
+  <rect x="18" y="18" width="476" height="476" rx="92" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="4" />
+  <g transform="translate(66, 108) scale(4.6341)">
+    <g fill="#FFFFFF">
+      <circle cx="41" cy="6" r="6" />
+      <circle cx="31" cy="19" r="6" />
+      <circle cx="51" cy="19" r="6" />
+      <circle cx="21" cy="32" r="6" />
+      <circle cx="41" cy="32" r="6" />
+      <circle cx="61" cy="32" r="6" />
+      <circle cx="11" cy="49" r="9" />
+      <circle cx="31" cy="49" r="9" />
+      <circle cx="51" cy="49" r="9" />
+      <circle cx="71" cy="49" r="9" />
+    </g>
+    <g fill="#002E6D" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="900" text-anchor="middle">
+      <text x="11" y="53">E</text>
+      <text x="31" y="53">S</text>
+      <text x="51" y="53">A</text>
+      <text x="71" y="53">P</text>
+    </g>
+  </g>
+</svg>

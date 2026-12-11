@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SGDRC.Domain/SGDRC.Domain.csproj" />
+    <Project Path="src/SGDRC.Application/SGDRC.Application.csproj" />
+    <Project Path="src/SGDRC.Infrastructure/SGDRC.Infrastructure.csproj" />
+    <Project Path="src/SGDRC.Api/SGDRC.Api.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,124 @@
+{
+  "configVersion": 1,
+  "timestamp": 1797020504648,
+  "index": "/index.csr.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/chunk-EHWX3W5V.js",
+        "/chunk-JQA6IJPS.js",
+        "/favicon.ico",
+        "/index.html",
+        "/main-NRT6IJQ2.js",
+        "/manifest.webmanifest",
+        "/styles-HF53ALCH.css",
+        "/sw.js"
+      ],
+      "patterns": []
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/assets/aistudio/App_51f6687d.tsx",
+        "/assets/aistudio/MANUAL_SGD_1a8fbe5c.pdf",
+        "/assets/aistudio/PROCEDIMIENTO_SACES_331b6dc6.pdf",
+        "/assets/aistudio/backlog_scrum_historias_picas_de_usuario_y_t_cnicas_sgdrc_esap_6b3def90.md",
+        "/assets/aistudio/colombia-departments_abcf9299.json",
+        "/assets/aistudio/documento_t_cnico_de_arquitectura_e_ingenier_a_sgdrc_esap_ffe4b938.md",
+        "/assets/aistudio/index_9a5c0067.css",
+        "/assets/aistudio/programs_585a89d2.json",
+        "/assets/aistudio/prompt_maestro_de_generaci_n_de_c_digo_sgdrc_esap_net_10_d313a583.md",
+        "/assets/brand/apple-touch-icon.png",
+        "/assets/brand/esap-favicon.ico",
+        "/assets/brand/esap-isotipo-white.svg",
+        "/assets/brand/esap-isotipo.svg",
+        "/assets/brand/esap-logo-full-white.svg",
+        "/assets/brand/esap-logo-full.svg",
+        "/assets/brand/pwa-icon-192.png",
+        "/assets/brand/pwa-icon-512.png",
+        "/assets/brand/pwa-maskable-512.png",
+        "/assets/brand/sgdrc-app-icon.svg",
+        "/assets/brand/sgdrc-maskable-icon.svg"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "sgdrc-reference-api",
+      "patterns": [
+        "\\/api\\/system\\/health",
+        "\\/api\\/territories",
+        "\\/api\\/trd\\/tree"
+      ],
+      "strategy": "freshness",
+      "maxSize": 30,
+      "maxAge": 3600000,
+      "timeoutMs": 5000,
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "version": 1
+    }
+  ],
+  "hashTable": {
+    "/assets/aistudio/App_51f6687d.tsx": "576a5a93f726790d06479345d0396c636ef3e120",
+    "/assets/aistudio/MANUAL_SGD_1a8fbe5c.pdf": "52c79765f1eb4c3c301cac86e781429bf6f4b2cd",
+    "/assets/aistudio/PROCEDIMIENTO_SACES_331b6dc6.pdf": "666dfa292830cf3f93337281c5bd2770cdafb127",
+    "/assets/aistudio/backlog_scrum_historias_picas_de_usuario_y_t_cnicas_sgdrc_esap_6b3def90.md": "a0bf41022a6cd532623d63215636c7f005cb6c0e",
+    "/assets/aistudio/colombia-departments_abcf9299.json": "2f144005f9030d501e6170856ac2936641c6f3d8",
+    "/assets/aistudio/documento_t_cnico_de_arquitectura_e_ingenier_a_sgdrc_esap_ffe4b938.md": "ccf693353482abac0865f8545fb60632a7e7c2de",
+    "/assets/aistudio/index_9a5c0067.css": "301ed2043df059674ac54dc82941d3c0e59d6071",
+    "/assets/aistudio/programs_585a89d2.json": "d26024ca2eebdc081f88e330216140bb3006a2ca",
+    "/assets/aistudio/prompt_maestro_de_generaci_n_de_c_digo_sgdrc_esap_net_10_d313a583.md": "44290311bfff2a1de5f7b321fa2b3f3ff5443472",
+    "/assets/brand/apple-touch-icon.png": "2abba8a44686ce4effc0fa04176be0806fa67fe9",
+    "/assets/brand/esap-favicon.ico": "0828bad4b1c1aefa653aa77ae75ee82fbee90c88",
+    "/assets/brand/esap-isotipo-white.svg": "97926e0909e3c8ad966b8e37263b4170fbe85fb1",
+    "/assets/brand/esap-isotipo.svg": "85c2d31478f72d0833a003c61ba368c84e1b34fe",
+    "/assets/brand/esap-logo-full-white.svg": "6a405e036760dc8dda18bf2d59e9e5e27b2c2a00",
+    "/assets/brand/esap-logo-full.svg": "419e4d14ee3dd29e79c6a3a0d6162028e04a588c",
+    "/assets/brand/pwa-icon-192.png": "e40aae27151ec6f9acc7389e5b870f471254f1f0",
+    "/assets/brand/pwa-icon-512.png": "8b725746a222a1e0208272c2515402cc52d12685",
+    "/assets/brand/pwa-maskable-512.png": "efdb914efac2412224ea810a46f4df87708fdd05",
+    "/assets/brand/sgdrc-app-icon.svg": "0cd178c933b2c3aaf53e32c138836573a3261727",
+    "/assets/brand/sgdrc-maskable-icon.svg": "42c8c410517982b6892b690d236eace335d4a783",
+    "/chunk-EHWX3W5V.js": "957cd1a1a7360b6fd5495cee22a250d90cf7aad3",
+    "/chunk-JQA6IJPS.js": "8c3ecf849c51bde4b8a6be2602de0e553a4492da",
+    "/favicon.ico": "0828bad4b1c1aefa653aa77ae75ee82fbee90c88",
+    "/index.html": "1b7b4008ca3e1ed5de091de46cbaaba2aef1f49a",
+    "/main-NRT6IJQ2.js": "018092fa68391f5ba5ba534d991b005f33ce5cf9",
+    "/manifest.webmanifest": "4cc54ea09f0a246984564725a6e9712808c21211",
+    "/styles-HF53ALCH.css": "de5c46180354603a1d1758a45b3ef0668a66ef70",
+    "/sw.js": "d3167f6cfd3a07261ed7d5f77886381055eaf732"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}

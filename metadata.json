@@ -1,0 +1,6 @@
+{
+  "name": "SGDRC — ESAP",
+  "description": "Sistema de Gestión Documental de Registros Calificados para la Escuela Superior de Administración Pública (ESAP), alineado con la TRD EI-MA-001, SACES FV-PT-019 y Decreto 1330 de 2019.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

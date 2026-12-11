@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 62" fill="none" role="img" aria-label="Isotipo ESAP">
+  <g fill="#0F62AC">
+    <circle cx="41" cy="6" r="6" />
+    <circle cx="31" cy="19" r="6" />
+    <circle cx="51" cy="19" r="6" />
+    <circle cx="21" cy="32" r="6" />
+    <circle cx="41" cy="32" r="6" />
+    <circle cx="61" cy="32" r="6" />
+    <circle cx="11" cy="49" r="9" />
+    <circle cx="31" cy="49" r="9" />
+    <circle cx="51" cy="49" r="9" />
+    <circle cx="71" cy="49" r="9" />
+  </g>
+  <g fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="900" text-anchor="middle">
+    <text x="11" y="53">E</text>
+    <text x="31" y="53">S</text>
+    <text x="51" y="53">A</text>
+    <text x="71" y="53">P</text>
+  </g>
+</svg>
