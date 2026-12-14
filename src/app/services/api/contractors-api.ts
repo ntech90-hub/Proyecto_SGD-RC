@@ -17,12 +17,22 @@ export interface CreateContractorPayload {
 export class ContractorsApi {
   private readonly http = inject(HttpClient);
 
+  /**
+   * Obtiene las asignaciones de contratistas, opcionalmente limitadas a las activas.
+   * @param onlyActive Cuando es verdadero, filtra los contratos activos en la API.
+   * @returns Lista observable de contratistas.
+   */
   list(onlyActive?: boolean): Observable<ContractorItem[]> {
     let params = new HttpParams();
     if (onlyActive) params = params.set('onlyActive', 'true');
     return this.http.get<ContractorItem[]>('/api/contractors', { params });
   }
 
+  /**
+   * Crea una asignación contractual en el servidor.
+   * @param payload Datos de la persona, contrato, programa, territorio y vigencia.
+   * @returns Asignación creada.
+   */
   create(payload: CreateContractorPayload): Observable<ContractorItem> {
     return this.http.post<ContractorItem>('/api/contractors', payload);
   }

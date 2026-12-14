@@ -2,6 +2,10 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { SessionHeaderState } from './session-header-state';
 
+/**
+ * Adjunta la identidad de sesión y el token opcional a las solicitudes de la API SGDRC.
+ * Las solicitudes que no pertenecen a `/api` continúan sin modificaciones.
+ */
 export const sgdrcHeadersInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith('/api')) {
     return next(req);

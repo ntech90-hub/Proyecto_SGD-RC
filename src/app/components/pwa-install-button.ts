@@ -86,12 +86,14 @@ import { ModalDialog } from './modal-dialog';
     </app-modal-dialog>
   `,
 })
+/** Presenta las acciones de instalación, actualización y ayuda de la PWA. */
 export class PwaInstallButton {
   readonly pwa = inject(PwaState);
   readonly compact = input(false);
   readonly guideOpen = signal(false);
   readonly brandAssets = BRAND_ASSETS;
 
+  /** Inicia la instalación nativa cuando está disponible; si no, abre la guía contextual. */
   async handleInstallClick(): Promise<void> {
     if (this.pwa.isInstallable()) {
       const outcome = await this.pwa.promptInstall();

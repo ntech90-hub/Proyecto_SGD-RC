@@ -10,6 +10,7 @@ import {provideServiceWorker} from '@angular/service-worker';
 import {routes} from './app.routes';
 import {sgdrcHeadersInterceptor} from './services/api/api-http.interceptor';
 
+/** Configuración raíz de HTTP, enrutamiento, errores globales y service worker del navegador. */
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),

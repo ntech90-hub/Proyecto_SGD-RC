@@ -41,6 +41,7 @@ import { MatIconModule } from '@angular/material/icon';
     }
   `,
 })
+/** Diálogo reutilizable con cierre por fondo, Escape, botón y acción de retroceso opcional. */
 export class ModalDialog {
   readonly open = input.required<boolean>();
   readonly eyebrow = input('');

@@ -21,12 +21,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     </svg>
   `,
 })
+/** Dibuja un gráfico radar SVG con los valores porcentuales de los factores de calidad. */
 export class RadarChart {
   readonly values = input.required<number[]>();
 
   private readonly center = 145;
   private readonly radius = 103;
 
+  /** Convierte un eje y escala radial en coordenadas SVG alrededor del centro del gráfico. */
   private point(index: number, axes: number, scale: number): [number, number] {
     const angle = (Math.PI * 2 * index) / axes - Math.PI / 2;
     return [

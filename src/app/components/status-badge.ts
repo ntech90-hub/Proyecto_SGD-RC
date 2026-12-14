@@ -9,10 +9,12 @@ export type BadgeTone = 'green' | 'blue' | 'orange' | 'red' | 'gray';
     <span class="badge" [class]="toneClass()">{{ label() }}</span>
   `,
 })
+/** Muestra una etiqueta de estado con tono explícito o inferido desde el texto. */
 export class StatusBadge {
   readonly label = input.required<string>();
   readonly tone = input<BadgeTone | 'auto'>('auto');
 
+  /** Resuelve la clase visual explícita o clasifica automáticamente el tono por estado. */
   readonly toneClass = computed(() => {
     const explicit = this.tone();
     if (explicit !== 'auto') return `badge-${explicit}`;

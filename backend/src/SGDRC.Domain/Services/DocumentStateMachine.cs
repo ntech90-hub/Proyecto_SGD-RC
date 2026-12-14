@@ -2,7 +2,9 @@ using SGDRC.Domain.Enums;
 using SGDRC.Domain.Exceptions;
 
 namespace SGDRC.Domain.Services;
-
+/// <summary>
+/// Representa la entidad o concepto de DocumentStateMachine utilizado por la aplicación.
+/// </summary>
 public static class DocumentStateMachine
 {
     private static readonly IReadOnlyDictionary<DocumentStatus, DocumentStatus[]> AllowedTransitions =
@@ -15,7 +17,9 @@ public static class DocumentStateMachine
             [DocumentStatus.Aprobado] = [DocumentStatus.Archivado],
             [DocumentStatus.Archivado] = []
         };
-
+    /// <summary>
+    /// Ejecuta la operación asociada con EnsureValidTransition.
+    /// </summary>
     public static void EnsureValidTransition(DocumentStatus current, DocumentStatus target)
     {
         if (!AllowedTransitions.TryGetValue(current, out var allowed) || !allowed.Contains(target))

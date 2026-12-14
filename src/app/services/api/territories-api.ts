@@ -27,10 +27,19 @@ export interface TerritorialDetailDto {
 export class TerritoriesApi {
   private readonly http = inject(HttpClient);
 
+  /**
+   * Recupera el catálogo territorial y sus contadores de programas y expedientes.
+   * @returns Lista observable de territoriales.
+   */
   list(): Observable<TerritorialApiDto[]> {
     return this.http.get<TerritorialApiDto[]>('/api/territories');
   }
 
+  /**
+   * Consulta el detalle operativo de una territorial identificada por su código.
+   * @param code Código territorial.
+   * @returns Información territorial, expedientes y contratistas activos.
+   */
   getByCode(code: string): Observable<TerritorialDetailDto> {
     return this.http.get<TerritorialDetailDto>(`/api/territories/${code}`);
   }

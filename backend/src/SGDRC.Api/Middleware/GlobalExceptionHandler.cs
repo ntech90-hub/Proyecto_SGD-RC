@@ -3,9 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using SGDRC.Domain.Exceptions;
 
 namespace SGDRC.Api.Middleware;
-
+/// <summary>
+/// Representa la entidad o concepto de GlobalExceptionHandler utilizado por la aplicación.
+/// </summary>
 public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con TryHandleAsync.
+    /// </summary>
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,
         Exception exception,

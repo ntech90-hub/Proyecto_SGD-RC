@@ -720,6 +720,7 @@ type AccreditationKpiKey = keyof typeof ACCREDITATION_KPI_CONTENT;
     </app-modal-dialog>
   `,
 })
+/** Presenta los tableros de Registro Calificado, Acreditación y Autoevaluación. */
 export class DashboardPage {
   readonly store = inject(SgdrcStore);
 
@@ -856,44 +857,58 @@ export class DashboardPage {
     return this.calendars[key].events.filter((e) => e.month === month);
   });
 
+  /** Calcula la contribución en puntos de un factor según su peso y avance. */
   factorContribution(weight: number, pct: number): string {
     return ((weight * pct) / 100).toFixed(1);
   }
 
+  /**
+   * Cuenta los eventos programados para una vista académica en un mes.
+   * @param view Vista del tablero que aporta el calendario.
+   * @param month Código del mes que se desea consultar.
+   * @returns Número de actividades en ese mes.
+   */
   countCalendarMonthEvents(view: DashboardView, month: string): number {
     return this.calendars[view].events.filter((e) => e.month === month).length;
   }
 
+  /** Cambia la vista activa del tablero y cierra cualquier calendario abierto. */
   changeView(view: DashboardView): void {
     this.dashboardView.set(view);
     this.calendarOpen.set(null);
   }
 
+  /** Abre el calendario de la vista indicada, seleccionando su primer mes con eventos. */
   openCalendar(view: DashboardView): void {
     this.dashboardView.set(view);
     this.calendarMonth.set(this.calendars[view].events[0].month);
     this.calendarOpen.set(view);
   }
 
+  /** Navega a un módulo de la aplicación desde una tarjeta del tablero. */
   go(page: PageId): void {
     this.store.navigate(page);
   }
 
+  /** Actualiza las métricas del tablero al cambiar la territorial seleccionada. */
   onRegionChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     void this.store.refreshDashboardMetrics(select.value);
   }
 
+  /** Actualiza el programa SNIES cuyos factores se muestran en el tablero. */
   onRecordChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     this.recordId.set(select.value);
   }
 
+  /** Conserva el texto que se está escribiendo como observación de vencimiento. */
   onExpCommentInput(event: Event): void {
     const textarea = event.target as HTMLTextAreaElement;
     this.expirationCommentDraft.set(textarea.value);
   }
 
+  /** Agrega una observación no vacía al historial local del documento de vencimiento. */
   addExpirationComment(): void {
     const text = this.expirationCommentDraft().trim();
     if (!text) return;
@@ -901,6 +916,7 @@ export class DashboardPage {
     this.expirationCommentDraft.set('');
   }
 
+  /** Cierra el detalle de vencimientos y limpia el documento seleccionado. */
   closeExpirationModal(): void {
     this.expirationOpen.set(false);
     this.selectedExpirationDoc.set(null);

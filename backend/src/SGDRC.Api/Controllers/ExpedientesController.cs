@@ -102,12 +102,16 @@ public sealed class ExpedientesController(IMediator mediator, SgdrcDbContext db)
         _ => "En elaboración"
     };
 }
-
+/// <summary>
+/// Representa la entidad o concepto de OpenExpedienteDto utilizado por la aplicación.
+/// </summary>
 public sealed record OpenExpedienteDto(
     [param: Required] string SniesCode,
     [param: Required] string ProcessType,
     [param: Required] string Region);
-
+/// <summary>
+/// Representa la entidad o concepto de ExpedienteSummaryDto utilizado por la aplicación.
+/// </summary>
 public sealed record ExpedienteSummaryDto(
     Guid Id,
     string Code,

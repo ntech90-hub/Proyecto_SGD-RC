@@ -7,9 +7,14 @@ using SGDRC.Domain.Enums;
 using SGDRC.Infrastructure.Auditing;
 
 namespace SGDRC.Infrastructure.Persistence;
-
+/// <summary>
+/// Representa la entidad o concepto de SgdrcDatabaseInitializer utilizado por la aplicación.
+/// </summary>
 public static class SgdrcDatabaseInitializer
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con EnsureInitializedAndSeededAsync.
+    /// </summary>
     public static async Task EnsureInitializedAndSeededAsync(
         IServiceProvider serviceProvider,
         CancellationToken cancellationToken = default)

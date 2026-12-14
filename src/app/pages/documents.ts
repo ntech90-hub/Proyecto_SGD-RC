@@ -367,6 +367,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </app-modal-dialog>
   `,
 })
+/** Gestiona el repositorio documental, la carga, el visor, las versiones y los comentarios. */
 export class DocumentsPage {
   readonly store = inject(SgdrcStore);
   private readonly fb = inject(FormBuilder);
@@ -475,26 +476,32 @@ export class DocumentsPage {
     });
   });
 
+  /** Obtiene la lista de versiones conocidas para un documento. */
   versionsForDoc(docId: string) {
     return this.store.documentVersions()[docId] ?? [];
   }
 
+  /** Cambia el expediente activo del repositorio. */
   onExpedienteSwitch(event: Event): void {
     this.store.selectedExpedienteCode.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Actualiza la búsqueda local del repositorio documental. */
   onQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
+  /** Actualiza el filtro por estado documental. */
   onStatusFilter(event: Event): void {
     this.statusFilter.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Actualiza el filtro por subserie TRD. */
   onSubseriesFilter(event: Event): void {
     this.subseriesFilter.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Cambia la subserie de carga y selecciona su primer tipo documental disponible. */
   onUploadSubseriesChange(event: Event): void {
     const subseriesCode = (event.target as HTMLSelectElement).value;
     this.uploadSubseriesCode.set(subseriesCode);
@@ -502,6 +509,7 @@ export class DocumentsPage {
     this.uploadForm.controls.docTypeCode.setValue(firstType?.codeAcronym ?? '');
   }
 
+  /** Prepara el formulario de carga con una subserie y tipo válidos y abre el diálogo. */
   openUpload(): void {
     this.fileError.set('');
     this.selectedFile.set(null);
@@ -518,6 +526,7 @@ export class DocumentsPage {
     this.uploadOpen.set(true);
   }
 
+  /** Valida el archivo seleccionado, incluido el límite institucional de tamaño. */
   onFilePicked(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
@@ -535,6 +544,7 @@ export class DocumentsPage {
     this.selectedFile.set(file);
   }
 
+  /** Envía el documento validado y limpia el formulario cuando la carga se completa. */
   async submitUpload(): Promise<void> {
     const file = this.selectedFile();
     if (this.uploadForm.invalid || !file) return;
@@ -564,24 +574,29 @@ export class DocumentsPage {
     }
   }
 
+  /** Abre el visor en el documento y en su versión actual. */
   openViewer(doc: DocumentItem): void {
     this.viewerDocId.set(doc.id);
     this.viewerVersion.set(doc.version);
   }
 
+  /** Cambia el documento activo del visor y carga su versión actual. */
   selectViewerDoc(doc: DocumentItem): void {
     this.viewerDocId.set(doc.id);
     this.viewerVersion.set(doc.version);
   }
 
+  /** Cambia la versión del documento mostrada por el visor. */
   onViewerVersionChange(event: Event): void {
     this.viewerVersion.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Actualiza el texto de la observación que se agregará al historial. */
   onCommentInput(event: Event): void {
     this.newComment.set((event.target as HTMLTextAreaElement).value);
   }
 
+  /** Guarda el comentario asociado al documento y a la versión visible. */
   async postViewerComment(docId: string): Promise<void> {
     const text = this.newComment().trim();
     if (text.length < 3) return;
@@ -589,11 +604,13 @@ export class DocumentsPage {
     this.newComment.set('');
   }
 
+  /** Crea un borrador de versión y selecciona la etiqueta nueva en el visor. */
   async createDraftVersion(docId: string): Promise<void> {
     const v = await this.store.createNewVersion(docId);
     if (v) this.viewerVersion.set(v);
   }
 
+  /** Envía desde el visor el documento activo a la bandeja de revisión. */
   async sendToReviewFromViewer(docId: string): Promise<void> {
     await this.store.sendToReview(docId);
   }

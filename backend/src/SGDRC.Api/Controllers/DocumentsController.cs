@@ -229,13 +229,21 @@ public sealed class DocumentsController(
 
     private sealed record QualityFactorRef(string Code, string Name);
 }
-
+/// <summary>
+/// Representa la entidad o concepto de CreateVersionDto utilizado por la aplicación.
+/// </summary>
 public sealed record CreateVersionDto(string? ChangeSummary);
-
+/// <summary>
+/// Representa la entidad o concepto de CreateCommentDto utilizado por la aplicación.
+/// </summary>
 public sealed record CreateCommentDto([param: Required, MinLength(3)] string Body);
-
+/// <summary>
+/// Representa la entidad o concepto de CheckOutResponseDto utilizado por la aplicación.
+/// </summary>
 public sealed record CheckOutResponseDto(Guid DocumentId, DateTimeOffset LockExpiresAtUtc);
-
+/// <summary>
+/// Representa la entidad o concepto de DocumentVersionItemDto utilizado por la aplicación.
+/// </summary>
 public sealed record DocumentVersionItemDto(
     Guid Id,
     string Version,
@@ -245,7 +253,9 @@ public sealed record DocumentVersionItemDto(
     string Changes,
     string Sha256,
     string SizeLabel);
-
+/// <summary>
+/// Representa la entidad o concepto de DocumentCommentDto utilizado por la aplicación.
+/// </summary>
 public sealed record DocumentCommentDto(
     Guid Id,
     Guid DocumentId,
@@ -254,7 +264,9 @@ public sealed record DocumentCommentDto(
     string Role,
     string Time,
     string Text);
-
+/// <summary>
+/// Representa la entidad o concepto de DocumentRecordDto utilizado por la aplicación.
+/// </summary>
 public sealed record DocumentRecordDto(
     Guid Id,
     string ExpedienteCode,

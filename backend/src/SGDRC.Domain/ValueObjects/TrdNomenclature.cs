@@ -11,14 +11,41 @@ public sealed record TrdNomenclature
 {
     private static readonly Regex SafeCodeRegex = new(@"^[A-Z0-9]{2,16}$", RegexOptions.Compiled);
 
+    /// <summary>
+    /// Obtiene o establece el valor de TerritorialCode.
+    /// </summary>
     public string TerritorialCode { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de SniesCode.
+    /// </summary>
     public string SniesCode { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de SeriesCode.
+    /// </summary>
     public string SeriesCode { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de SubseriesCompact.
+    /// </summary>
     public string SubseriesCompact { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentTypeAcronym.
+    /// </summary>
     public string DocumentTypeAcronym { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de Year.
+    /// </summary>
     public int Year { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de MajorVersion.
+    /// </summary>
     public int MajorVersion { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de MinorVersion.
+    /// </summary>
     public int MinorVersion { get; }
+    /// <summary>
+    /// Obtiene o establece el valor de Extension.
+    /// </summary>
     public string Extension { get; }
 
     private TrdNomenclature(
@@ -42,7 +69,9 @@ public sealed record TrdNomenclature
         MinorVersion = minorVersion;
         Extension = extension;
     }
-
+    /// <summary>
+    /// Ejecuta la operación asociada con Create.
+    /// </summary>
     public static TrdNomenclature Create(
         string territorialCode,
         string sniesCode,
@@ -73,9 +102,11 @@ public sealed record TrdNomenclature
         return new TrdNomenclature(terr, snies, serie, sub, tipo, year, majorVersion, minorVersion, ext);
     }
 
+    /// <summary>
+    /// Obtiene o establece el valor de OfficialFilename.
+    /// </summary>
     public string OfficialFilename =>
         $"{TerritorialCode}_{SniesCode}_{SeriesCode}_{SubseriesCompact}_{DocumentTypeAcronym}_{Year}_v{MajorVersion}.{MinorVersion}.{Extension}";
-
     public string BuildRelativeFolder(string territorialNameSlug) =>
         Path.Combine($"{TerritorialCode}_{territorialNameSlug}", SniesCode, $"{SeriesCode}_{SubseriesCompact}");
 }

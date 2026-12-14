@@ -105,6 +105,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </section>
   `,
 })
+/** Presenta el avance de migración y permite clasificar archivos heredados pendientes. */
 export class MigrationPage {
   readonly store = inject(SgdrcStore);
 
@@ -115,24 +116,29 @@ export class MigrationPage {
     Math.min(100, Math.round((this.store.legacyProcessedCount() / this.store.legacyTotalCount()) * 100)),
   );
 
+  /** Resuelve el expediente elegido para un archivo o usa el valor sugerido por la API. */
   getExpedienteChoice(fileId: string, fallback: string): string {
     return this.expOverrides()[fileId] ?? fallback;
   }
 
+  /** Resuelve la subserie elegida para un archivo o mantiene la sugerida por la API. */
   getSubseriesChoice(fileId: string, fallback: string): string {
     return this.subOverrides()[fileId] ?? fallback;
   }
 
+  /** Guarda temporalmente el expediente destino elegido para un archivo heredado. */
   setExpedienteChoice(fileId: string, event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.expOverrides.update((m) => ({ ...m, [fileId]: val }));
   }
 
+  /** Guarda temporalmente la subserie elegida para un archivo heredado. */
   setSubseriesChoice(fileId: string, event: Event): void {
     const val = (event.target as HTMLSelectElement).value;
     this.subOverrides.update((m) => ({ ...m, [fileId]: val }));
   }
 
+  /** Envía la clasificación final del archivo con las opciones elegidas en la interfaz. */
   async classify(fileId: string, defaultExp: string, defaultSub: string): Promise<void> {
     const expCode = this.getExpedienteChoice(fileId, defaultExp);
     const subType = this.getSubseriesChoice(fileId, defaultSub);

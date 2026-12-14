@@ -1,7 +1,9 @@
 using SGDRC.Domain.Entities;
 
 namespace SGDRC.Application.Abstractions;
-
+/// <summary>
+/// Representa la entidad o concepto de ICurrentUserContext utilizado por la aplicación.
+/// </summary>
 public interface ICurrentUserContext
 {
     Guid UserId { get; }
@@ -15,7 +17,9 @@ public interface ICurrentUserContext
     bool HasNationalScope { get; }
     bool IsContractor { get; }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de ISgdrcDbContext utilizado por la aplicación.
+/// </summary>
 public interface ISgdrcDbContext
 {
     IQueryable<Territorial> Territorials { get; }
@@ -37,12 +41,16 @@ public interface ISgdrcDbContext
     void Add<TEntity>(TEntity entity) where TEntity : class;
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }
-
+/// <summary>
+/// Representa la entidad o concepto de StoredFileResult utilizado por la aplicación.
+/// </summary>
 public sealed record StoredFileResult(
     string RelativeUncPath,
     string Sha256Hash,
     long FileSizeBytes);
-
+/// <summary>
+/// Representa la entidad o concepto de INetworkShareStorage utilizado por la aplicación.
+/// </summary>
 public interface INetworkShareStorage
 {
     Task<StoredFileResult> SaveStreamAtomicallyAsync(
@@ -54,7 +62,9 @@ public interface INetworkShareStorage
     Task<Stream> OpenReadAsync(string relativeUncPath, CancellationToken cancellationToken);
     Task<bool> VerifyFileHashAsync(string relativeUncPath, string expectedSha256, CancellationToken cancellationToken);
 }
-
+/// <summary>
+/// Representa la entidad o concepto de IAuditHashChain utilizado por la aplicación.
+/// </summary>
 public interface IAuditHashChain
 {
     Task<AuditLogEntry> AppendAsync(
@@ -68,7 +78,9 @@ public interface IAuditHashChain
     Task<(long TotalEntries, long? BrokenSequenceId, bool IsIntact)> VerifyChainAsync(
         CancellationToken cancellationToken);
 }
-
+/// <summary>
+/// Representa la entidad o concepto de IFuidExportGenerator utilizado por la aplicación.
+/// </summary>
 public interface IFuidExportGenerator
 {
     byte[] GenerateFuidCsv(Expediente expediente, AcademicProgram program, Territorial territorial);

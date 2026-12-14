@@ -8,6 +8,7 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 @Injectable({ providedIn: 'root' })
+/** Mantiene el estado de instalación, conectividad y actualizaciones de la PWA. */
 export class PwaState {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly swUpdate = inject(SwUpdate, { optional: true });
@@ -21,6 +22,7 @@ export class PwaState {
 
   readonly isInstallable = computed(() => this.deferredPrompt() !== null);
 
+  /** Detecta el entorno del navegador, la conectividad y el estado del service worker. */
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
 
@@ -60,6 +62,10 @@ export class PwaState {
     }
   }
 
+  /**
+   * Muestra el diálogo nativo de instalación cuando el navegador lo permite.
+   * @returns Resultado de instalación o `unavailable` si no existe un diálogo disponible.
+   */
   async promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
     const promptEvent = this.deferredPrompt();
     if (!promptEvent) return 'unavailable';
@@ -73,6 +79,7 @@ export class PwaState {
     return outcome;
   }
 
+  /** Activa la versión nueva del service worker y recarga la vista del navegador. */
   async activateUpdate(): Promise<void> {
     if (this.swUpdate?.isEnabled) {
       await this.swUpdate.activateUpdate();

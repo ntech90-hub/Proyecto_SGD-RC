@@ -8,9 +8,14 @@ using SGDRC.Infrastructure.Services;
 using SGDRC.Infrastructure.Storage;
 
 namespace SGDRC.Infrastructure;
-
+/// <summary>
+/// Representa la entidad o concepto de DependencyInjection utilizado por la aplicación.
+/// </summary>
 public static class DependencyInjection
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con AddInfrastructure.
+    /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)

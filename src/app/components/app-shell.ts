@@ -282,6 +282,7 @@ import { UserGuidePage } from '../pages/user-guide';
     </div>
   `,
 })
+/** Coordina navegación, sesión, avisos, búsqueda global y presentación de páginas. */
 export class AppShell {
   readonly store = inject(SgdrcStore);
   readonly navItems = NAV_ITEMS;
@@ -324,21 +325,25 @@ export class AppShell {
     return [...progMatches, ...docMatches];
   });
 
+  /** Navega al módulo solicitado y cierra el menú lateral para dispositivos móviles. */
   go(page: PageId): void {
     this.store.navigate(page);
     this.sidebarOpen.set(false);
   }
 
+  /** Cierra el menú de roles y solicita al estado central cambiar la sesión activa. */
   async selectRole(roleId: RoleId): Promise<void> {
     this.roleMenuOpen.set(false);
     await this.store.switchRole(roleId);
   }
 
+  /** Sincroniza el texto del campo de búsqueda global con su señal. */
   onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.globalQuery.set(input.value);
   }
 
+  /** Abre o cierra la búsqueda global con Ctrl+K o Cmd+K. */
   onGlobalKeydown(event: KeyboardEvent): void {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();

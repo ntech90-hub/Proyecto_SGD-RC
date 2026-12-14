@@ -47,6 +47,7 @@ export interface PreviewMetaRow {
     </article>
   `,
 })
+/** Presenta una vista imprimible del documento con metadatos y extracto opcionales. */
 export class DocumentPreviewCard {
   readonly headerLabel = input('');
   readonly eyebrow = input('');

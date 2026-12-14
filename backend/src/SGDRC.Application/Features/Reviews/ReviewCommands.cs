@@ -7,15 +7,22 @@ using SGDRC.Domain.Exceptions;
 using SGDRC.Domain.ValueObjects;
 
 namespace SGDRC.Application.Features.Reviews;
-
+/// <summary>
+/// Representa la entidad o concepto de SubmitForReviewCommand utilizado por la aplicación.
+/// </summary>
 public sealed record SubmitForReviewCommand(Guid DocumentId) : IRequest<Unit>;
-
+/// <summary>
+/// Representa la entidad o concepto de SubmitForReviewHandler utilizado por la aplicación.
+/// </summary>
 public sealed class SubmitForReviewHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<SubmitForReviewCommand, Unit>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<Unit> Handle(SubmitForReviewCommand cmd, CancellationToken ct)
     {
         var doc = db.DocumentRecords.FirstOrDefault(d => d.Id == cmd.DocumentId)
@@ -35,11 +42,18 @@ public sealed class SubmitForReviewHandler(
         return Unit.Value;
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de ReturnDocumentCommand utilizado por la aplicación.
+/// </summary>
 public sealed record ReturnDocumentCommand(Guid DocumentId, string Observation) : IRequest<Unit>;
-
+/// <summary>
+/// Representa la entidad o concepto de ReturnDocumentValidator utilizado por la aplicación.
+/// </summary>
 public sealed class ReturnDocumentValidator : AbstractValidator<ReturnDocumentCommand>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con ReturnDocumentValidator.
+    /// </summary>
     public ReturnDocumentValidator()
     {
         RuleFor(x => x.Observation)
@@ -48,13 +62,18 @@ public sealed class ReturnDocumentValidator : AbstractValidator<ReturnDocumentCo
             .WithMessage("Para devolver un documento se exige una observación técnica mínima de 15 caracteres.");
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de ReturnDocumentHandler utilizado por la aplicación.
+/// </summary>
 public sealed class ReturnDocumentHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<ReturnDocumentCommand, Unit>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<Unit> Handle(ReturnDocumentCommand cmd, CancellationToken ct)
     {
         var doc = db.DocumentRecords.FirstOrDefault(d => d.Id == cmd.DocumentId)
@@ -85,15 +104,22 @@ public sealed class ReturnDocumentHandler(
         return Unit.Value;
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de ApproveDocumentCommand utilizado por la aplicación.
+/// </summary>
 public sealed record ApproveDocumentCommand(Guid DocumentId, string? ApprovalNote) : IRequest<string>;
-
+/// <summary>
+/// Representa la entidad o concepto de ApproveDocumentHandler utilizado por la aplicación.
+/// </summary>
 public sealed class ApproveDocumentHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<ApproveDocumentCommand, string>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<string> Handle(ApproveDocumentCommand cmd, CancellationToken ct)
     {
         if (currentUser.RoleCode is not ("ADMIN_DOCUMENTAL" or "COORDINADOR_TERRITORIAL" or "LIDER_ENTORNOS_VIRTUALES"))

@@ -158,6 +158,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </app-modal-dialog>
   `,
 })
+/** Consulta las vigencias de contratistas y registra nuevas asignaciones CPS. */
 export class ContractorsPage {
   readonly store = inject(SgdrcStore);
   private readonly fb = inject(FormBuilder);
@@ -184,6 +185,7 @@ export class ContractorsPage {
     return this.onlyActive() ? list.filter((c) => c.active) : list;
   });
 
+  /** Genera las iniciales de visualización a partir de las primeras palabras del nombre. */
   initialsOf(name: string): string {
     return name
       .split(' ')
@@ -193,10 +195,12 @@ export class ContractorsPage {
       .join('');
   }
 
+  /** Actualiza el filtro para mostrar únicamente contratos activos. */
   onOnlyActiveChange(event: Event): void {
     this.onlyActive.set((event.target as HTMLInputElement).checked);
   }
 
+  /** Valida y registra la asignación del contratista mediante el estado central. */
   async submitContractor(): Promise<void> {
     if (this.form.invalid) return;
     this.saving.set(true);

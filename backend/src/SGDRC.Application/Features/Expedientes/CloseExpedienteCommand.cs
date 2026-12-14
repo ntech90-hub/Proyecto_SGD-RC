@@ -3,9 +3,13 @@ using SGDRC.Application.Abstractions;
 using SGDRC.Domain.Exceptions;
 
 namespace SGDRC.Application.Features.Expedientes;
-
+/// <summary>
+/// Representa la entidad o concepto de CloseExpedienteWithFuidCommand utilizado por la aplicación.
+/// </summary>
 public sealed record CloseExpedienteWithFuidCommand(Guid ExpedienteId) : IRequest<byte[]>;
-
+/// <summary>
+/// Representa la entidad o concepto de CloseExpedienteWithFuidHandler utilizado por la aplicación.
+/// </summary>
 public sealed class CloseExpedienteWithFuidHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
@@ -13,6 +17,9 @@ public sealed class CloseExpedienteWithFuidHandler(
     IAuditHashChain audit)
     : IRequestHandler<CloseExpedienteWithFuidCommand, byte[]>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<byte[]> Handle(CloseExpedienteWithFuidCommand cmd, CancellationToken ct)
     {
         var expediente = db.Expedientes.FirstOrDefault(e => e.Id == cmd.ExpedienteId)
@@ -40,24 +47,33 @@ public sealed class CloseExpedienteWithFuidHandler(
         return fuidBytes;
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de OpenExpedienteCommand utilizado por la aplicación.
+/// </summary>
 public sealed record OpenExpedienteCommand(
     string SniesCode,
     string ProcessType,
     short TerritorialId) : IRequest<OpenExpedienteResponse>;
-
+/// <summary>
+/// Representa la entidad o concepto de OpenExpedienteResponse utilizado por la aplicación.
+/// </summary>
 public sealed record OpenExpedienteResponse(
     Guid ExpedienteId,
     string Code,
     string SniesCode,
     string ProgramName);
-
+/// <summary>
+/// Representa la entidad o concepto de OpenExpedienteHandler utilizado por la aplicación.
+/// </summary>
 public sealed class OpenExpedienteHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<OpenExpedienteCommand, OpenExpedienteResponse>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<OpenExpedienteResponse> Handle(OpenExpedienteCommand cmd, CancellationToken ct)
     {
         var program = db.AcademicPrograms.FirstOrDefault(p => p.SniesCode == cmd.SniesCode.Trim())
@@ -99,14 +115,21 @@ public sealed class OpenExpedienteHandler(
         return new OpenExpedienteResponse(expediente.Id, expediente.Code, program.SniesCode, program.Name);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de GeneratePreliminaryFuidQuery utilizado por la aplicación.
+/// </summary>
 public sealed record GeneratePreliminaryFuidQuery(Guid ExpedienteId) : IRequest<(string Code, byte[] CsvBytes)>;
-
+/// <summary>
+/// Representa la entidad o concepto de GeneratePreliminaryFuidHandler utilizado por la aplicación.
+/// </summary>
 public sealed class GeneratePreliminaryFuidHandler(
     ISgdrcDbContext db,
     IFuidExportGenerator fuidGenerator)
     : IRequestHandler<GeneratePreliminaryFuidQuery, (string Code, byte[] CsvBytes)>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public Task<(string Code, byte[] CsvBytes)> Handle(GeneratePreliminaryFuidQuery query, CancellationToken ct)
     {
         var expediente = db.Expedientes.FirstOrDefault(e => e.Id == query.ExpedienteId)

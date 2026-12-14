@@ -349,6 +349,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </app-modal-dialog>
   `,
 })
+/** Gestiona la búsqueda, apertura, seguimiento y cierre FUID de expedientes. */
 export class ExpedientesPage {
   readonly store = inject(SgdrcStore);
   private readonly fb = inject(FormBuilder);
@@ -386,18 +387,22 @@ export class ExpedientesPage {
     });
   });
 
+  /** Cuenta los expedientes que se encuentran en el estado indicado. */
   countStatus(status: ExpedienteItem['status']): number {
     return this.store.expedientes().filter((e) => e.status === status).length;
   }
 
+  /** Obtiene los documentos asociados al código de expediente. */
   docsForCase(code: string) {
     return this.store.documents().filter((d) => d.expedienteCode === code);
   }
 
+  /** Recupera los eventos de auditoría relacionados con el expediente o con cierres FUID. */
   auditForCase(code: string) {
     return this.store.audits().filter((a) => a.item.includes(code) || a.action.includes('FUID')).slice(0, 8);
   }
 
+  /** Solicita el cierre FUID y conserva el motivo presentado si la operación falla. */
   async attemptCloseFuid(code: string): Promise<void> {
     const result = await this.store.closeExpedienteFuid(code);
     if (!result.ok) {
@@ -410,19 +415,23 @@ export class ExpedientesPage {
     }
   }
 
+  /** Selecciona un expediente y navega al módulo de sus documentos. */
   goToDocuments(code: string): void {
     this.store.selectedExpedienteCode.set(code);
     this.store.navigate('documentos');
   }
 
+  /** Actualiza el texto de búsqueda aplicado a expedientes. */
   onQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
+  /** Actualiza el filtro por tipo de trámite SACES. */
   onTypeChange(event: Event): void {
     this.typeFilter.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Valida y solicita la apertura del expediente seleccionado en el formulario. */
   async submitCase(): Promise<void> {
     if (this.form.invalid) return;
     this.saving.set(true);

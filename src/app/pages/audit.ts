@@ -146,6 +146,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </app-modal-dialog>
   `,
 })
+/** Permite filtrar, inspeccionar y exportar la bitácora de auditoría. */
 export class AuditPage {
   readonly store = inject(SgdrcStore);
 
@@ -166,6 +167,7 @@ export class AuditPage {
     });
   });
 
+  /** Selecciona un icono de interfaz según la categoría de acción auditada. */
   iconFor(action: string): string {
     if (action.includes('APROB')) return 'verified';
     if (action.includes('DEVOL')) return 'assignment_return';
@@ -175,18 +177,22 @@ export class AuditPage {
     return 'history';
   }
 
+  /** Actualiza el término de búsqueda de la bitácora. */
   onQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
+  /** Cambia el filtro por categoría de acción. */
   onActionFilter(event: Event): void {
     this.actionFilter.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Cambia la fecha usada para filtrar los eventos de auditoría. */
   onDateFilter(event: Event): void {
     this.dateFilter.set((event.target as HTMLInputElement).value);
   }
 
+  /** Exporta en CSV las entradas que coinciden con los filtros actuales. */
   exportCsv(): void {
     const header = 'Secuencia;EventId;FechaUTC;Accion;Usuario;IP;Objeto;EntryHash;PreviousHash\n';
     const rows = this.filteredAudits()

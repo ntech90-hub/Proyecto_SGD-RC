@@ -1,5 +1,7 @@
 namespace SGDRC.Infrastructure.Persistence;
-
+/// <summary>
+/// Representa la entidad o concepto de DatabaseProvider utilizado por la aplicación.
+/// </summary>
 public enum DatabaseProvider
 {
     PostgreSql,
@@ -8,7 +10,9 @@ public enum DatabaseProvider
     Sqlite,
     InMemory
 }
-
+/// <summary>
+/// Representa la entidad o concepto de DatabaseOptions utilizado por la aplicación.
+/// </summary>
 public sealed class DatabaseOptions
 {
     public const string SectionName = "Database";
@@ -23,7 +27,6 @@ public sealed class DatabaseOptions
     /// SQLite usa migraciones; otros motores usan EnsureCreated.
     /// </summary>
     public bool AutoCreateAndSeed { get; set; } = true;
-
     public DatabaseProvider ResolveProvider() => Provider.Trim().ToLowerInvariant() switch
     {
         "postgres" or "postgresql" or "npgsql" => DatabaseProvider.PostgreSql,

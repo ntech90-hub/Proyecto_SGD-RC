@@ -298,6 +298,7 @@ CREATE SCHEMA IF NOT EXISTS aud;
     </section>
   `,
 })
+/** Explica los módulos y flujos operativos disponibles en la aplicación. */
 export class UserGuidePage {
   readonly store = inject(SgdrcStore);
   readonly section = signal<GuideSection>('intro');
@@ -366,6 +367,7 @@ export class UserGuidePage {
     },
   ];
 
+  /** Descarga el fragmento SQL de referencia incluido en la guía y notifica el resultado. */
   downloadGuideSummary(): void {
     this.store.triggerCsvDownload('SGDRC_ESAP_Referencia_PostgreSQL.sql', POSTGRES_MIGRATION_SNIPPET);
     this.store.notify('Script SQL de referencia descargado');

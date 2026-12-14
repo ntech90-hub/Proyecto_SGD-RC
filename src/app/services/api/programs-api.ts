@@ -17,6 +17,11 @@ export interface CreateProgramPayload {
 export class ProgramsApi {
   private readonly http = inject(HttpClient);
 
+  /**
+   * Consulta el catálogo de programas aplicando modalidad, nivel y búsqueda opcionales.
+   * @param filters Filtros de consulta; se omiten los valores vacíos o «Todas/Todos».
+   * @returns Lista observable de programas académicos.
+   */
   list(filters?: { mode?: string; level?: string; q?: string }): Observable<ProgramItem[]> {
     let params = new HttpParams();
     if (filters?.mode && filters.mode !== 'Todas') params = params.set('mode', filters.mode);
@@ -25,6 +30,11 @@ export class ProgramsApi {
     return this.http.get<ProgramItem[]>('/api/programs', { params });
   }
 
+  /**
+   * Registra un programa académico en el catálogo institucional.
+   * @param payload Datos SNIES, oferta, territorial, resolución y créditos.
+   * @returns Programa creado por la API.
+   */
   create(payload: CreateProgramPayload): Observable<ProgramItem> {
     return this.http.post<ProgramItem>('/api/programs', payload);
   }

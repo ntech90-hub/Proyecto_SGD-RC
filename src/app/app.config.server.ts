@@ -7,4 +7,5 @@ const serverConfig: ApplicationConfig = {
   providers: [provideServerRendering(withRoutes(serverRoutes))],
 };
 
+/** Combina la configuración de navegador con los proveedores de renderizado SSR. */
 export const config = mergeApplicationConfig(appConfig, serverConfig);

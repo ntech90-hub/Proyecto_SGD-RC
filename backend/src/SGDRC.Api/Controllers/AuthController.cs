@@ -144,11 +144,15 @@ public sealed class AuthController(
         return Created($"/api/auth/roles/{role.Id}", role);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de LoginRequestDto utilizado por la aplicación.
+/// </summary>
 public sealed record LoginRequestDto(
     [param: Required] string Username,
     [param: Required] string Password);
-
+/// <summary>
+/// Representa la entidad o concepto de LoginResponseDto utilizado por la aplicación.
+/// </summary>
 public sealed record LoginResponseDto(
     Guid UserId,
     string Username,
@@ -159,7 +163,9 @@ public sealed record LoginResponseDto(
     bool CanApprove,
     bool CanAdminTrd,
     bool CanUpload);
-
+/// <summary>
+/// Representa la entidad o concepto de CreateRoleDto utilizado por la aplicación.
+/// </summary>
 public sealed record CreateRoleDto(
     [param: Required, MinLength(3)] string Name,
     [param: Required] string Documents,

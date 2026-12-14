@@ -15,6 +15,7 @@ import { SgdrcStore } from './services/sgdrc-store';
     }
   `,
 })
+/** Selecciona la vista raíz según el estado de autenticación de la sesión. */
 export class App {
   readonly store = inject(SgdrcStore);
 }

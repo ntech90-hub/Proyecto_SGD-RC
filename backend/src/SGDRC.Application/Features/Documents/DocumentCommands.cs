@@ -8,7 +8,9 @@ using SGDRC.Domain.Exceptions;
 using SGDRC.Domain.ValueObjects;
 
 namespace SGDRC.Application.Features.Documents;
-
+/// <summary>
+/// Representa la entidad o concepto de UploadDocumentCommand utilizado por la aplicación.
+/// </summary>
 public sealed record UploadDocumentCommand(
     Guid ExpedienteId,
     short SubseriesId,
@@ -20,16 +22,23 @@ public sealed record UploadDocumentCommand(
     Stream FileStream,
     long DeclaredLengthBytes,
     bool IsDraft = true) : IRequest<UploadDocumentResponse>, IContractorWriteRequest;
-
+/// <summary>
+/// Representa la entidad o concepto de UploadDocumentResponse utilizado por la aplicación.
+/// </summary>
 public sealed record UploadDocumentResponse(
     Guid DocumentId,
     string OfficialFilename,
     string VersionTag,
     string Sha256Hash,
     int FolioNumber);
-
+/// <summary>
+/// Representa la entidad o concepto de UploadDocumentValidator utilizado por la aplicación.
+/// </summary>
 public sealed class UploadDocumentValidator : AbstractValidator<UploadDocumentCommand>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con UploadDocumentValidator.
+    /// </summary>
     public UploadDocumentValidator()
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(240);
@@ -39,7 +48,9 @@ public sealed class UploadDocumentValidator : AbstractValidator<UploadDocumentCo
             .LessThanOrEqualTo(262_144_000).WithMessage("El archivo excede el límite institucional de 250 MB.");
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de UploadDocumentHandler utilizado por la aplicación.
+/// </summary>
 public sealed class UploadDocumentHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
@@ -47,6 +58,9 @@ public sealed class UploadDocumentHandler(
     IAuditHashChain audit)
     : IRequestHandler<UploadDocumentCommand, UploadDocumentResponse>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<UploadDocumentResponse> Handle(UploadDocumentCommand cmd, CancellationToken ct)
     {
         var expediente = db.Expedientes.FirstOrDefault(e => e.Id == cmd.ExpedienteId)
@@ -142,15 +156,22 @@ public sealed class UploadDocumentHandler(
         return new UploadDocumentResponse(record.Id, record.OfficialFilename, record.CurrentVersionTag, stored.Sha256Hash, nextFolio);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de CheckOutDocumentCommand utilizado por la aplicación.
+/// </summary>
 public sealed record CheckOutDocumentCommand(Guid DocumentId) : IRequest<DateTimeOffset>, IContractorWriteRequest;
-
+/// <summary>
+/// Representa la entidad o concepto de CheckOutDocumentHandler utilizado por la aplicación.
+/// </summary>
 public sealed class CheckOutDocumentHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<CheckOutDocumentCommand, DateTimeOffset>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<DateTimeOffset> Handle(CheckOutDocumentCommand cmd, CancellationToken ct)
     {
         var doc = db.DocumentRecords.FirstOrDefault(d => d.Id == cmd.DocumentId)
@@ -170,15 +191,22 @@ public sealed class CheckOutDocumentHandler(
         return doc.LockExpiresAtUtc!.Value;
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de CheckInDocumentCommand utilizado por la aplicación.
+/// </summary>
 public sealed record CheckInDocumentCommand(Guid DocumentId) : IRequest<Unit>;
-
+/// <summary>
+/// Representa la entidad o concepto de CheckInDocumentHandler utilizado por la aplicación.
+/// </summary>
 public sealed class CheckInDocumentHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<CheckInDocumentCommand, Unit>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<Unit> Handle(CheckInDocumentCommand cmd, CancellationToken ct)
     {
         var doc = db.DocumentRecords.FirstOrDefault(d => d.Id == cmd.DocumentId)
@@ -199,23 +227,32 @@ public sealed class CheckInDocumentHandler(
         return Unit.Value;
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de CreateDocumentVersionCommand utilizado por la aplicación.
+/// </summary>
 public sealed record CreateDocumentVersionCommand(
     Guid DocumentId,
     string? ChangeSummary) : IRequest<DocumentVersionResponse>, IContractorWriteRequest;
-
+/// <summary>
+/// Representa la entidad o concepto de DocumentVersionResponse utilizado por la aplicación.
+/// </summary>
 public sealed record DocumentVersionResponse(
     Guid VersionId,
     string VersionTag,
     string OfficialFilename,
     string Sha256Hash);
-
+/// <summary>
+/// Representa la entidad o concepto de CreateDocumentVersionHandler utilizado por la aplicación.
+/// </summary>
 public sealed class CreateDocumentVersionHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<CreateDocumentVersionCommand, DocumentVersionResponse>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<DocumentVersionResponse> Handle(CreateDocumentVersionCommand cmd, CancellationToken ct)
     {
         var doc = db.DocumentRecords.FirstOrDefault(d => d.Id == cmd.DocumentId)
@@ -293,32 +330,46 @@ public sealed class CreateDocumentVersionHandler(
         return new DocumentVersionResponse(version.Id, doc.CurrentVersionTag, updatedName, versionHash);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de AddDocumentCommentCommand utilizado por la aplicación.
+/// </summary>
 public sealed record AddDocumentCommentCommand(
     Guid DocumentId,
     string Body,
     CommentType CommentType = CommentType.Observacion) : IRequest<DocumentCommentResponse>;
-
+/// <summary>
+/// Representa la entidad o concepto de DocumentCommentResponse utilizado por la aplicación.
+/// </summary>
 public sealed record DocumentCommentResponse(
     Guid CommentId,
     string AuthorRoleName,
     string Body,
     DateTimeOffset CreatedAtUtc);
-
+/// <summary>
+/// Representa la entidad o concepto de AddDocumentCommentValidator utilizado por la aplicación.
+/// </summary>
 public sealed class AddDocumentCommentValidator : AbstractValidator<AddDocumentCommentCommand>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con AddDocumentCommentValidator.
+    /// </summary>
     public AddDocumentCommentValidator()
     {
         RuleFor(x => x.Body).NotEmpty().MinimumLength(3).MaximumLength(1500);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de AddDocumentCommentHandler utilizado por la aplicación.
+/// </summary>
 public sealed class AddDocumentCommentHandler(
     ISgdrcDbContext db,
     ICurrentUserContext currentUser,
     IAuditHashChain audit)
     : IRequestHandler<AddDocumentCommentCommand, DocumentCommentResponse>
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<DocumentCommentResponse> Handle(AddDocumentCommentCommand cmd, CancellationToken ct)
     {
         var doc = db.DocumentRecords.FirstOrDefault(d => d.Id == cmd.DocumentId)

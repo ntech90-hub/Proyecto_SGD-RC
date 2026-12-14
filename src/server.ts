@@ -63,6 +63,10 @@ const rawDotnetApiUrl = (process.env['DOTNET_API_URL'] ?? '')
   .replace(/\/+$/, '');
 const dotnetApiUrl = /^https?:\/\//i.test(rawDotnetApiUrl) ? rawDotnetApiUrl : '';
 
+/**
+ * Reenvía las solicitudes `/api` a la API .NET, conservando método, cabeceras y cuerpo.
+ * Responde con 503 si falta la URL de destino y con 502 si el servicio remoto falla.
+ */
 app.use('/api', async (req, res) => {
   if (!dotnetApiUrl) {
     res.status(503).json({

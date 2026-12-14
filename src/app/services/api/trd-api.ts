@@ -50,14 +50,27 @@ export interface CreateSubseriesPayload {
 export class TrdApi {
   private readonly http = inject(HttpClient);
 
+  /**
+   * Recupera el árbol de series, subseries y tipos documentales habilitados.
+   * @returns Árbol TRD observable.
+   */
   getTree(): Observable<TrdSeriesDto[]> {
     return this.http.get<TrdSeriesDto[]>('/api/trd/tree');
   }
 
+  /**
+   * Consulta los factores de calidad configurados para la evaluación.
+   * @returns Factores y ponderaciones observables.
+   */
   getFactors(): Observable<QualityFactorDto[]> {
     return this.http.get<QualityFactorDto[]>('/api/trd/factors');
   }
 
+  /**
+   * Agrega una subserie documental al cuadro de clasificación.
+   * @param payload Código, nombre, tiempos de retención y disposición final.
+   * @returns Subserie creada por la API.
+   */
   createSubseries(payload: CreateSubseriesPayload): Observable<TrdSubseriesItem> {
     return this.http.post<TrdSubseriesItem>('/api/trd/subseries', payload);
   }

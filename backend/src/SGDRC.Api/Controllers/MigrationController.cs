@@ -185,7 +185,9 @@ public sealed class MigrationController(
         });
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de ClassifyLegacyDto utilizado por la aplicación.
+/// </summary>
 public sealed record ClassifyLegacyDto(
     [param: Required] string FileId,
     [param: Required] string ExpedienteCode,

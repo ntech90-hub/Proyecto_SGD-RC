@@ -4,13 +4,17 @@ using SGDRC.Application.Abstractions;
 using SGDRC.Domain.Exceptions;
 
 namespace SGDRC.Infrastructure.Storage;
-
+/// <summary>
+/// Representa la entidad o concepto de NetworkStorageOptions utilizado por la aplicación.
+/// </summary>
 public sealed class NetworkStorageOptions
 {
     public const string SectionName = "NetworkStorage";
+    /// <summary>
+    /// Obtiene o establece el valor de RootUncPath.
+    /// </summary>
     public string RootUncPath { get; set; } = Path.Combine(Path.GetTempPath(), "SGDRC_ESAP_Repo");
 }
-
 public sealed class NetworkShareStorageService(IOptions<NetworkStorageOptions> options)
     : INetworkShareStorage
 {
@@ -39,7 +43,9 @@ public sealed class NetworkShareStorageService(IOptions<NetworkStorageOptions> o
         if (!Directory.Exists(root))
             throw new DirectoryNotFoundException($"El recurso de almacenamiento institucional no está disponible en '{root}'.");
     }
-
+    /// <summary>
+    /// Ejecuta la operación asociada con SaveStreamAtomicallyAsync.
+    /// </summary>
     public async Task<StoredFileResult> SaveStreamAtomicallyAsync(
         Stream sourceStream,
         string relativeFolderPath,
@@ -86,7 +92,9 @@ public sealed class NetworkShareStorageService(IOptions<NetworkStorageOptions> o
             throw;
         }
     }
-
+    /// <summary>
+    /// Ejecuta la operación asociada con OpenReadAsync.
+    /// </summary>
     public Task<Stream> OpenReadAsync(string relativeUncPath, CancellationToken cancellationToken)
     {
         EnsureStorageRootAvailable();
@@ -97,7 +105,9 @@ public sealed class NetworkShareStorageService(IOptions<NetworkStorageOptions> o
         Stream stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
         return Task.FromResult(stream);
     }
-
+    /// <summary>
+    /// Ejecuta la operación asociada con VerifyFileHashAsync.
+    /// </summary>
     public async Task<bool> VerifyFileHashAsync(string relativeUncPath, string expectedSha256, CancellationToken cancellationToken)
     {
         EnsureStorageRootAvailable();

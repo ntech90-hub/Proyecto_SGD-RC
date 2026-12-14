@@ -8,7 +8,9 @@ using SGDRC.Domain.Entities;
 using SGDRC.Domain.Enums;
 
 namespace SGDRC.Infrastructure.Persistence;
-
+/// <summary>
+/// Representa la entidad o concepto de SgdrcDbContext utilizado por la aplicación.
+/// </summary>
 public sealed class SgdrcDbContext(DbContextOptions<SgdrcDbContext> options)
     : DbContext(options), ISgdrcDbContext
 {
@@ -23,41 +25,133 @@ public sealed class SgdrcDbContext(DbContextOptions<SgdrcDbContext> options)
 
     private bool SupportsSchemas => IsNpgsql || IsSqlServer;
 
+    /// <summary>
+    /// Obtiene o establece el valor de TerritorialSet.
+    /// </summary>
     public DbSet<Territorial> TerritorialSet => Set<Territorial>();
+    /// <summary>
+    /// Obtiene o establece el valor de RoleSet.
+    /// </summary>
     public DbSet<Role> RoleSet => Set<Role>();
+    /// <summary>
+    /// Obtiene o establece el valor de UserSet.
+    /// </summary>
     public DbSet<User> UserSet => Set<User>();
+    /// <summary>
+    /// Obtiene o establece el valor de UserRoleSet.
+    /// </summary>
     public DbSet<UserRole> UserRoleSet => Set<UserRole>();
+    /// <summary>
+    /// Obtiene o establece el valor de ContractorAssignmentSet.
+    /// </summary>
     public DbSet<ContractorAssignment> ContractorAssignmentSet => Set<ContractorAssignment>();
+    /// <summary>
+    /// Obtiene o establece el valor de SeriesSet.
+    /// </summary>
     public DbSet<Series> SeriesSet => Set<Series>();
+    /// <summary>
+    /// Obtiene o establece el valor de SubseriesSet.
+    /// </summary>
     public DbSet<Subseries> SubseriesSet => Set<Subseries>();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentTypeSet.
+    /// </summary>
     public DbSet<DocumentType> DocumentTypeSet => Set<DocumentType>();
+    /// <summary>
+    /// Obtiene o establece el valor de QualityFactorSet.
+    /// </summary>
     public DbSet<QualityFactor> QualityFactorSet => Set<QualityFactor>();
+    /// <summary>
+    /// Obtiene o establece el valor de AcademicProgramSet.
+    /// </summary>
     public DbSet<AcademicProgram> AcademicProgramSet => Set<AcademicProgram>();
+    /// <summary>
+    /// Obtiene o establece el valor de ExpedienteSet.
+    /// </summary>
     public DbSet<Expediente> ExpedienteSet => Set<Expediente>();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentRecordSet.
+    /// </summary>
     public DbSet<DocumentRecord> DocumentRecordSet => Set<DocumentRecord>();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentVersionSet.
+    /// </summary>
     public DbSet<DocumentVersion> DocumentVersionSet => Set<DocumentVersion>();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentCommentSet.
+    /// </summary>
     public DbSet<DocumentComment> DocumentCommentSet => Set<DocumentComment>();
+    /// <summary>
+    /// Obtiene o establece el valor de AuditLogEntrySet.
+    /// </summary>
     public DbSet<AuditLogEntry> AuditLogEntrySet => Set<AuditLogEntry>();
+    /// <summary>
+    /// Obtiene o establece el valor de LegacyMigrationItemSet.
+    /// </summary>
     public DbSet<LegacyMigrationItem> LegacyMigrationItemSet => Set<LegacyMigrationItem>();
 
+    /// <summary>
+    /// Obtiene o establece el valor de Territorials.
+    /// </summary>
     public IQueryable<Territorial> Territorials => TerritorialSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de Roles.
+    /// </summary>
     public IQueryable<Role> Roles => RoleSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de Users.
+    /// </summary>
     public IQueryable<User> Users => UserSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de ContractorAssignments.
+    /// </summary>
     public IQueryable<ContractorAssignment> ContractorAssignments => ContractorAssignmentSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de Series.
+    /// </summary>
     public IQueryable<Series> Series => SeriesSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de Subseries.
+    /// </summary>
     public IQueryable<Subseries> Subseries => SubseriesSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentTypes.
+    /// </summary>
     public IQueryable<DocumentType> DocumentTypes => DocumentTypeSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de QualityFactors.
+    /// </summary>
     public IQueryable<QualityFactor> QualityFactors => QualityFactorSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de AcademicPrograms.
+    /// </summary>
     public IQueryable<AcademicProgram> AcademicPrograms => AcademicProgramSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de Expedientes.
+    /// </summary>
     public IQueryable<Expediente> Expedientes => ExpedienteSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentRecords.
+    /// </summary>
     public IQueryable<DocumentRecord> DocumentRecords => DocumentRecordSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentVersions.
+    /// </summary>
     public IQueryable<DocumentVersion> DocumentVersions => DocumentVersionSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de DocumentComments.
+    /// </summary>
     public IQueryable<DocumentComment> DocumentComments => DocumentCommentSet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de AuditLogEntries.
+    /// </summary>
     public IQueryable<AuditLogEntry> AuditLogEntries => AuditLogEntrySet.AsQueryable();
+    /// <summary>
+    /// Obtiene o establece el valor de LegacyMigrationItems.
+    /// </summary>
     public IQueryable<LegacyMigrationItem> LegacyMigrationItems => LegacyMigrationItemSet.AsQueryable();
 
     void ISgdrcDbContext.Add<TEntity>(TEntity entity) => Set<TEntity>().Add(entity);
-
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var tamperedAudit = ChangeTracker.Entries<AuditLogEntry>()

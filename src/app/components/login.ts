@@ -94,6 +94,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </main>
   `,
 })
+/** Presenta el formulario de autenticación y comunica el resultado a la aplicación. */
 export class Login {
   private readonly store = inject(SgdrcStore);
   readonly error = signal('');
@@ -105,6 +106,7 @@ export class Login {
     remember: new FormControl(true, { nonNullable: true }),
   });
 
+  /** Completa las credenciales de demostración disponibles en el entorno de la app. */
   fillDemo(): void {
     this.form.patchValue({
       username: 'ricardo grzon bello',
@@ -113,10 +115,12 @@ export class Login {
     this.error.set('');
   }
 
+  /** Muestra instrucciones para solicitar ayuda con el acceso. */
   showHelpNote(): void {
     this.error.set('Solicite restablecimiento en Mesa de Servicio TI ESAP o use "Completar credenciales de Ricardo".');
   }
 
+  /** Valida los campos y delega la autenticación al estado central. */
   async submit(): Promise<void> {
     const user = this.form.controls.username.value.trim();
     const pass = this.form.controls.password.value.trim();

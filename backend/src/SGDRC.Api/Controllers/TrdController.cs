@@ -98,7 +98,9 @@ public sealed class TrdController(
         return Created($"/api/trd/subseries/{subseries.Id}", subseries);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de CreateSubseriesDto utilizado por la aplicación.
+/// </summary>
 public sealed record CreateSubseriesDto(
     [param: Required] string Code,
     [param: Required, MinLength(4)] string Name,

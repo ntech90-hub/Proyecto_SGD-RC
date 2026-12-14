@@ -140,15 +140,25 @@ public sealed class ReviewsController(IMediator mediator, SgdrcDbContext db) : C
 
     private sealed record AcademicProgramRef(string Name);
 }
-
+/// <summary>
+/// Representa la entidad o concepto de ReturnDocumentDto utilizado por la aplicación.
+/// </summary>
 public sealed record ReturnDocumentDto([param: Required, MinLength(15)] string Observation);
-
+/// <summary>
+/// Representa la entidad o concepto de ApproveDocumentDto utilizado por la aplicación.
+/// </summary>
 public sealed record ApproveDocumentDto(string? ApprovalNote);
-
+/// <summary>
+/// Representa la entidad o concepto de ApproveResponseDto utilizado por la aplicación.
+/// </summary>
 public sealed record ApproveResponseDto(Guid DocumentId, string OfficialFilename);
-
+/// <summary>
+/// Representa la entidad o concepto de ReviewCommentItemDto utilizado por la aplicación.
+/// </summary>
 public sealed record ReviewCommentItemDto(string Text, string Time, string Author, string Role);
-
+/// <summary>
+/// Representa la entidad o concepto de ReviewQueueItemDto utilizado por la aplicación.
+/// </summary>
 public sealed record ReviewQueueItemDto(
     Guid DocumentId,
     string Title,

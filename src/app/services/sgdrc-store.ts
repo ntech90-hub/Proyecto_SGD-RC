@@ -54,6 +54,10 @@ import {
 } from './api';
 
 @Injectable({ providedIn: 'root' })
+/**
+ * Estado compartido de la aplicación: coordina identidad, datos, operaciones de API
+ * y sincronización de los módulos del SGDRC.
+ */
 export class SgdrcStore {
   private readonly sessionHeaders = inject(SessionHeaderState);
   private readonly systemApi = inject(SystemApi);
@@ -116,10 +120,17 @@ export class SgdrcStore {
 
   private toastTimer: number | null = null;
 
+  /** Inicializa la bitácora local de auditoría para la primera representación de la app. */
   constructor() {
     this.seedInitialAuditChain();
   }
 
+  /**
+   * Extrae el mensaje útil de un error HTTP y usa el texto alternativo cuando no existe.
+   * @param err Error recibido durante una operación.
+   * @param fallback Mensaje de respaldo para errores sin detalle utilizable.
+   * @returns Mensaje que puede presentarse al usuario.
+   */
   private extractError(err: unknown, fallback: string): string {
     if (err instanceof HttpErrorResponse) {
       const body = err.error as { detail?: string; title?: string; message?: string } | string | null;
@@ -131,6 +142,7 @@ export class SgdrcStore {
     return fallback;
   }
 
+  /** Adapta el DTO de auditoría de la API al modelo consumido por la interfaz. */
   private mapAuditDto(dto: AuditLogEntryDto): AuditItem {
     const tone: AuditItem['tone'] =
       dto.tone ??
@@ -159,6 +171,7 @@ export class SgdrcStore {
     };
   }
 
+  /** Construye los eventos iniciales de auditoría y sus enlaces de hash de muestra. */
   private seedInitialAuditChain(): void {
     const initialSeeds: Omit<AuditItem, 'sequenceId' | 'eventId' | 'previousEntryHash' | 'entryHash'>[] = [
       {
@@ -243,6 +256,12 @@ export class SgdrcStore {
     });
   }
 
+  /**
+   * Calcula una huella determinista local para construir la cadena de datos inicial.
+   * No reemplaza el cálculo criptográfico de integridad realizado por la API.
+   * @param input Contenido que se incorpora a la huella de la entrada.
+   * @returns Cadena hexadecimal de 64 caracteres.
+   */
   private syncFallbackSha256(input: string): string {
     let h1 = 0xdeadbeef ^ input.length;
     let h2 = 0x41c6ce57 ^ input.length;
@@ -256,6 +275,11 @@ export class SgdrcStore {
     return seg(h1, h2).slice(0, 64);
   }
 
+  /**
+   * Genera el nombre oficial del archivo con los segmentos de nomenclatura TRD.
+   * @param params Códigos territoriales, SNIES, serie, subserie, tipo, año, versión y extensión.
+   * @returns Nombre de archivo normalizado según el patrón institucional.
+   */
   buildTrdFilename(params: {
     territorialCode: string;
     snies: string;
@@ -272,6 +296,7 @@ export class SgdrcStore {
     return `${cleanTerr}_${params.snies}_${params.seriesCode}_${cleanSub}_${params.docTypeCode}_${params.year}_${params.version}.${cleanExt}`;
   }
 
+  /** Publica un mensaje temporal para confirmar acciones o comunicar resultados. */
   notify(message: string): void {
     this.toastMessage.set(message);
     if (typeof window !== 'undefined') {
@@ -280,6 +305,12 @@ export class SgdrcStore {
     }
   }
 
+  /**
+   * Autentica al usuario, actualiza identidad y cabeceras, y carga los datos iniciales.
+   * @param username Usuario institucional.
+   * @param password Contraseña asociada.
+   * @returns Resultado de autenticación con mensaje opcional de error.
+   */
   async loginWithApi(username: string, password: string): Promise<{ ok: boolean; error?: string }> {
     this.loading.set(true);
     this.apiError.set('');
@@ -320,6 +351,10 @@ export class SgdrcStore {
     }
   }
 
+  /**
+   * Sincroniza en paralelo los catálogos y métricas iniciales disponibles en la API.
+   * Las colecciones locales se conservan cuando una respuesta no está disponible.
+   */
   async hydrateFromApi(): Promise<void> {
     this.loading.set(true);
     try {
@@ -437,6 +472,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Reemplaza documentos y reconstruye los índices de versiones y comentarios. */
   private applyDocumentsFromApi(docs: DocumentItem[]): void {
     this.documents.set(docs);
     const verMap: Record<string, DocumentVersionItem[]> = {};
@@ -449,6 +485,7 @@ export class SgdrcStore {
     this.expedientComments.set(commentsList);
   }
 
+  /** Adapta la cola de revisión de la API a los modelos y al índice local de comentarios. */
   private applyReviewsFromApi(
     queue: {
       documentId: string;
@@ -489,6 +526,7 @@ export class SgdrcStore {
     this.reviewComments.set(commentMap);
   }
 
+  /** Actualiza la territorial del tablero y consulta las métricas remotas correspondientes. */
   async refreshDashboardMetrics(region: string): Promise<void> {
     this.dashboardRegion.set(region);
     try {
@@ -499,6 +537,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Vuelve a consultar la bitácora y su estado de integridad desde la API. */
   async refreshAudit(): Promise<void> {
     try {
       const res = await firstValueFrom(this.auditApi.list());
@@ -514,10 +553,12 @@ export class SgdrcStore {
     }
   }
 
+  /** Desactiva la sesión en el estado de interfaz. */
   logout(): void {
     this.authenticated.set(false);
   }
 
+  /** Cambia el módulo actual y reinicia el contexto del tablero al volver a su vista raíz. */
   navigate(page: PageId): void {
     if (page === 'dashboard') {
       this.dashboardInitialView.set('registro');
@@ -526,12 +567,14 @@ export class SgdrcStore {
     this.currentPage.set(page);
   }
 
+  /** Abre el tablero de acreditación vinculado al código SNIES indicado. */
   openAccreditation(snies: string): void {
     this.dashboardInitialView.set('acreditacion');
     this.accreditationSnies.set(snies);
     this.currentPage.set('dashboard');
   }
 
+  /** Cambia el rol activo y actualiza la identidad con el perfil devuelto por la API. */
   async switchRole(roleId: RoleId): Promise<void> {
     const preset = ROLE_PRESETS[roleId];
     this.sessionHeaders.username.set(preset.username);
@@ -552,6 +595,7 @@ export class SgdrcStore {
     this.notify(`Sesión activa como ${preset.roleName}`);
   }
 
+  /** Ejecuta una verificación remota de la cadena de auditoría y comunica su resultado. */
   async verifyAuditChainNow(): Promise<void> {
     try {
       const res = await firstValueFrom(this.auditApi.verify());
@@ -571,6 +615,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Crea un programa mediante la API y actualiza el catálogo y la auditoría local. */
   async addProgram(payload: {
     snies: string;
     name: string;
@@ -602,6 +647,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Abre un expediente, recarga el catálogo y selecciona el nuevo expediente. */
   async openExpediente(payload: {
     sniesCode: string;
     processType: 'RENOVACIÓN' | 'NUEVO' | 'MODIFICACIÓN';
@@ -621,6 +667,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Solicita el cierre FUID, descarga el inventario y sincroniza expedientes y documentos. */
   async closeExpedienteFuid(expedienteCode: string): Promise<{ ok: boolean; error?: string }> {
     const exp = this.expedientes().find((e) => e.code === expedienteCode);
     if (!exp) return { ok: false, error: 'Expediente no encontrado.' };
@@ -646,6 +693,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Genera y descarga el reporte FUID preliminar del expediente indicado. */
   async downloadFuidCsv(expedienteCode: string): Promise<void> {
     const exp = this.expedientes().find((e) => e.code === expedienteCode) ?? this.expedientes()[0];
     try {
@@ -657,6 +705,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Valida la clasificación TRD, carga el archivo y sincroniza documentos y auditoría. */
   async uploadDocument(input: {
     expedienteCode: string;
     title: string;
@@ -697,6 +746,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Alterna el bloqueo del documento mediante check-out/check-in y actualiza el repositorio. */
   async toggleLock(documentId: string): Promise<void> {
     const doc = this.documents().find((d) => d.id === documentId);
     if (!doc) return;
@@ -716,6 +766,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Descarga el binario documental, registra la operación y notifica su resultado. */
   async downloadDocument(documentId: string, filename: string): Promise<void> {
     try {
       const blob = await firstValueFrom(this.documentsApi.download(documentId));
@@ -727,6 +778,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Registra una observación documental y vuelve a cargar el historial del expediente. */
   async addExpedientComment(documentId: string, _version: string, text: string): Promise<void> {
     try {
       await firstValueFrom(this.documentsApi.addComment(documentId, text));
@@ -738,6 +790,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Solicita una nueva versión en borrador y sincroniza el historial documental. */
   async createNewVersion(documentId: string): Promise<string | null> {
     try {
       const res = await firstValueFrom(this.documentsApi.createVersion(documentId));
@@ -752,6 +805,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Envía un documento a revisión y sincroniza su estado, cola y auditoría. */
   async sendToReview(documentId: string): Promise<void> {
     try {
       await firstValueFrom(this.reviewsApi.submit(documentId));
@@ -768,6 +822,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Agrega un comentario al historial de revisión y refresca la bandeja. */
   async addReviewComment(documentId: string, text: string): Promise<void> {
     try {
       await firstValueFrom(this.reviewsApi.addComment(documentId, text));
@@ -779,6 +834,13 @@ export class SgdrcStore {
     }
   }
 
+  /**
+   * Valida y registra la decisión de aprobar o devolver un documento en revisión.
+   * @param documentId Identificador del documento.
+   * @param action Decisión que se desea registrar.
+   * @param comment Observación opcional; al devolver se exige una longitud mínima.
+   * @returns Resultado de la decisión con un error opcional.
+   */
   async decideReview(
     documentId: string,
     action: 'aprobado' | 'devuelto',
@@ -817,6 +879,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Crea una asignación de contratista y actualiza el catálogo institucional. */
   async addContractor(payload: {
     name: string;
     user: string;
@@ -848,6 +911,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Agrega una subserie TRD y actualiza la clasificación documental local. */
   async addTrdSubseries(sub: {
     code: string;
     name: string;
@@ -867,6 +931,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Crea un rol RBAC y agrega sus permisos a la matriz visible. */
   async addRbacRole(row: RbacRow): Promise<boolean> {
     try {
       const created = await firstValueFrom(
@@ -901,6 +966,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Clasifica un archivo legado y sincroniza su estado y el documento resultante. */
   async classifyLegacyFile(fileId: string, expedienteCode: string, subseriesType: string): Promise<void> {
     try {
       const res = await firstValueFrom(this.migrationApi.classify(fileId, expedienteCode, subseriesType));
@@ -919,6 +985,7 @@ export class SgdrcStore {
     }
   }
 
+  /** Solicita el escaneo de un lote de legado y agrega el archivo encontrado a la bandeja. */
   async addLegacyBatch(): Promise<void> {
     try {
       const item = await firstValueFrom(this.migrationApi.scanBatch());
@@ -929,11 +996,13 @@ export class SgdrcStore {
     }
   }
 
+  /** Convierte texto CSV en un archivo descargable con marca BOM para compatibilidad. */
   triggerCsvDownload(filename: string, content: string): void {
     const blob = new Blob(['\ufeff' + content], { type: 'text/csv;charset=utf-8;' });
     this.triggerBlobDownload(filename, blob);
   }
 
+  /** Crea un enlace temporal en el navegador para descargar un `Blob`. */
   triggerBlobDownload(filename: string, blob: Blob): void {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
     const url = URL.createObjectURL(blob);

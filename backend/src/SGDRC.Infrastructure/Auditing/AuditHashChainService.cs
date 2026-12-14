@@ -6,12 +6,17 @@ using SGDRC.Domain.Entities;
 using SGDRC.Infrastructure.Persistence;
 
 namespace SGDRC.Infrastructure.Auditing;
-
+/// <summary>
+/// Representa la entidad o concepto de AuditHashChainService utilizado por la aplicación.
+/// </summary>
 public sealed class AuditHashChainService(
     SgdrcDbContext db,
     ICurrentUserContext currentUser)
     : IAuditHashChain
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con AppendAsync.
+    /// </summary>
     public async Task<AuditLogEntry> AppendAsync(
         string actionCode,
         string targetEntity,
@@ -58,7 +63,9 @@ public sealed class AuditHashChainService(
         await db.SaveChangesAsync(cancellationToken);
         return entry;
     }
-
+    /// <summary>
+    /// Ejecuta la operación asociada con VerifyChainAsync.
+    /// </summary>
     public async Task<(long TotalEntries, long? BrokenSequenceId, bool IsIntact)> VerifyChainAsync(
         CancellationToken cancellationToken)
     {
@@ -93,7 +100,9 @@ public sealed class AuditHashChainService(
 
         return (count, null, true);
     }
-
+    /// <summary>
+    /// Ejecuta la operación asociada con ComputeEntryHash.
+    /// </summary>
     public static string ComputeEntryHash(
         Guid eventId,
         DateTimeOffset timestampUtc,

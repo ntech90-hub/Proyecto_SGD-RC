@@ -8,9 +8,14 @@ using SGDRC.Domain.Entities;
 using SGDRC.Infrastructure.Persistence;
 
 namespace SGDRC.Infrastructure.Services;
-
+/// <summary>
+/// Representa la entidad o concepto de FuidCsvExportService utilizado por la aplicación.
+/// </summary>
 public sealed class FuidCsvExportService : IFuidExportGenerator
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con GenerateFuidCsv.
+    /// </summary>
     public byte[] GenerateFuidCsv(Expediente expediente, AcademicProgram program, Territorial territorial)
     {
         var sb = new StringBuilder();
@@ -39,7 +44,9 @@ public sealed class FuidCsvExportService : IFuidExportGenerator
         return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de NightlyIntegrityWorker utilizado por la aplicación.
+/// </summary>
 public sealed class NightlyIntegrityWorker(
     IServiceScopeFactory scopeFactory,
     ILogger<NightlyIntegrityWorker> logger) : BackgroundService

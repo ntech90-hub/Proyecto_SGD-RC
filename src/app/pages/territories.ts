@@ -309,6 +309,7 @@ import { BadgeTone, StatusBadge } from '../components/status-badge';
     }
   `,
 })
+/** Muestra información territorial, historial, responsables y mapa interactivo. */
 export class TerritoriesPage {
   readonly store = inject(SgdrcStore);
   private readonly territoriesApi = inject(TerritoriesApi);
@@ -355,6 +356,7 @@ export class TerritoriesPage {
     return counts;
   });
 
+  /** Prepara el mapa y solicita el detalle de la territorial inicial tras renderizar. */
   constructor() {
     afterNextRender(() => {
       if (isPlatformBrowser(this.platformId)) {
@@ -364,6 +366,7 @@ export class TerritoriesPage {
     });
   }
 
+  /** Carga el detalle remoto y evita aplicar respuestas obsoletas de otra selección. */
   private async fetchTerritoryDetail(code: string, expectedId: string): Promise<void> {
     if (!this.store.authenticated()) return;
     try {
@@ -376,6 +379,7 @@ export class TerritoriesPage {
     }
   }
 
+  /** Importa Leaflet y crea el mapa GeoJSON con marcadores seleccionables. */
   private async initLeafletMap(): Promise<void> {
     const host = this.mapHost()?.nativeElement;
     if (!host) return;
@@ -439,6 +443,7 @@ export class TerritoriesPage {
     }
   }
 
+  /** Calcula el estilo cartográfico de un departamento según su territorial y selección. */
   private styleDepartment(feature?: Feature<Geometry, { DPTO_CNMBR: string }>): LeafletTypes.PathOptions {
     const dptoName = feature?.properties?.DPTO_CNMBR ?? '';
     const territoryId = DEPARTMENT_TO_TERRITORY[dptoName] ?? 'central';
@@ -453,6 +458,7 @@ export class TerritoriesPage {
     };
   }
 
+  /** Selecciona una territorial y sincroniza mapa, marcadores e información remota. */
   selectTerritory(id: string): void {
     this.selectedId.set(id);
     this.selectedProcessIndex.set(0);
@@ -471,6 +477,7 @@ export class TerritoriesPage {
     }
   }
 
+  /** Determina el tono de la insignia según el rol del responsable territorial. */
   roleBadgeTone(role: string): BadgeTone {
     if (role === 'Contratista') return 'orange';
     if (role === 'Director') return 'blue';
@@ -478,25 +485,30 @@ export class TerritoriesPage {
     return 'gray';
   }
 
+  /** Acorta el nombre territorial para presentarlo en espacios reducidos. */
   shortTerritoryName(name: string): string {
     return name.split(',')[0].replace(' y Alto Putumayo', '');
   }
 
+  /** Clasifica la vigencia histórica por días restantes o transcurridos. */
   historyTone(days: number): 'green' | 'yellow' | 'red' {
     if (days <= 365) return 'red';
     if (days <= 540) return 'yellow';
     return 'green';
   }
 
+  /** Procesa el cambio de selección originado por el selector de territoriales. */
   onTerritorySelect(event: Event): void {
     const select = event.target as HTMLSelectElement;
     this.selectTerritory(select.value);
   }
 
+  /** Informa qué proceso fue seleccionado desde el panel territorial. */
   openProcess(proc: string): void {
     this.store.notify(`Proceso territorial seleccionado: ${proc}`);
   }
 
+  /** Navega desde el detalle territorial al módulo de expedientes. */
   goToExpedientes(): void {
     this.store.navigate('expedientes');
   }

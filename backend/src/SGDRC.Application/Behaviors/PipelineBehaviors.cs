@@ -4,19 +4,28 @@ using SGDRC.Application.Abstractions;
 using SGDRC.Domain.Exceptions;
 
 namespace SGDRC.Application.Behaviors;
-
+/// <summary>
+/// Representa la entidad o concepto de ITerritorialScopedRequest utilizado por la aplicación.
+/// </summary>
 public interface ITerritorialScopedRequest
 {
     short TerritorialId { get; }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de IContractorWriteRequest utilizado por la aplicación.
+/// </summary>
 public interface IContractorWriteRequest;
-
+/// <summary>
+/// Representa la entidad o concepto de ValidationBehavior utilizado por la aplicación.
+/// </summary>
 public sealed class ValidationBehavior<TRequest, TResponse>(
     IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
@@ -37,13 +46,18 @@ public sealed class ValidationBehavior<TRequest, TResponse>(
         return await next(cancellationToken);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de RbacTerritorialBehavior utilizado por la aplicación.
+/// </summary>
 public sealed class RbacTerritorialBehavior<TRequest, TResponse>(
     ICurrentUserContext currentUser,
     ISgdrcDbContext db)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
+    /// <summary>
+    /// Ejecuta la operación asociada con Handle.
+    /// </summary>
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,

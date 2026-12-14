@@ -144,7 +144,9 @@ public sealed class ContractorsController(
         return Created($"/api/contractors/{assignment.Id}", result);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de CreateContractorDto utilizado por la aplicación.
+/// </summary>
 public sealed record CreateContractorDto(
     [param: Required, MinLength(4)] string FullName,
     [param: Required, MinLength(3)] string Username,
@@ -153,7 +155,9 @@ public sealed record CreateContractorDto(
     [param: Required] string Region,
     DateOnly StartDate,
     DateOnly EndDate);
-
+/// <summary>
+/// Representa la entidad o concepto de ContractorDto utilizado por la aplicación.
+/// </summary>
 public sealed record ContractorDto(
     Guid Id,
     string Name,

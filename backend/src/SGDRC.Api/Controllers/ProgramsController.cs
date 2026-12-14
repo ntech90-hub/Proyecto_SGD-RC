@@ -152,7 +152,9 @@ public sealed class ProgramsController(
         return Created($"/api/programs/{program.SniesCode}", result);
     }
 }
-
+/// <summary>
+/// Representa la entidad o concepto de CreateProgramDto utilizado por la aplicación.
+/// </summary>
 public sealed record CreateProgramDto(
     [param: Required, MinLength(4)] string SniesCode,
     [param: Required, MinLength(5)] string Name,
@@ -161,7 +163,9 @@ public sealed record CreateProgramDto(
     [param: Required] string Region,
     [param: Required] string Resolution,
     [param: Range(1, 300)] int Credits);
-
+/// <summary>
+/// Representa la entidad o concepto de ProgramDto utilizado por la aplicación.
+/// </summary>
 public sealed record ProgramDto(
     Guid Id,
     string Snies,

@@ -18,6 +18,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     </div>
   `,
 })
+/** Renderiza el encabezado común de las páginas y el espacio para sus acciones. */
 export class PageHeader {
   readonly eyebrow = input('');
   readonly title = input.required<string>();

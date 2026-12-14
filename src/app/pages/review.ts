@@ -204,6 +204,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </app-modal-dialog>
   `,
 })
+/** Gestiona la bandeja de revisión, sus comentarios y las decisiones de aval. */
 export class ReviewPage {
   readonly store = inject(SgdrcStore);
 
@@ -235,25 +236,30 @@ export class ReviewPage {
     ];
   });
 
+  /** Devuelve los comentarios asociados a un documento en revisión. */
   commentsFor(reviewId: string) {
     return this.store.reviewComments()[reviewId] ?? [];
   }
 
+  /** Cuenta las observaciones asociadas al documento. */
   commentsCount(reviewId: string): number {
     return this.commentsFor(reviewId).length;
   }
 
+  /** Abre el detalle de revisión y limpia los datos temporales de decisión. */
   openReviewModal(item: ReviewItem): void {
     this.activeReviewId.set(item.id);
     this.decisionText.set('');
     this.returnError.set('');
   }
 
+  /** Actualiza el texto de decisión y limpia el error de devolución previo. */
   onDecisionInput(event: Event): void {
     this.decisionText.set((event.target as HTMLTextAreaElement).value);
     this.returnError.set('');
   }
 
+  /** Guarda una observación sin aprobar ni devolver el documento. */
   async saveCommentOnly(documentId: string): Promise<void> {
     const text = this.decisionText().trim();
     if (text.length < 3) return;
@@ -266,6 +272,7 @@ export class ReviewPage {
     }
   }
 
+  /** Devuelve el documento al responsable con la observación requerida. */
   async returnDocument(documentId: string): Promise<void> {
     this.deciding.set(true);
     try {
@@ -280,6 +287,7 @@ export class ReviewPage {
     }
   }
 
+  /** Envía la decisión de aprobación y cierra el detalle cuando se confirma. */
   async approveDocument(documentId: string): Promise<void> {
     this.deciding.set(true);
     try {

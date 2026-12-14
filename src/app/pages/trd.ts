@@ -235,6 +235,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </app-modal-dialog>
   `,
 })
+/** Administra la consulta y parametrización TRD y la matriz institucional RBAC. */
 export class TrdPage {
   readonly store = inject(SgdrcStore);
   private readonly fb = inject(FormBuilder);
@@ -267,6 +268,7 @@ export class TrdPage {
       this.store.trdSubseries()[0],
   );
 
+  /** Valida y registra una subserie TRD; la selecciona al completar el alta. */
   async submitSubseries(): Promise<void> {
     if (this.subForm.invalid) return;
     this.saving.set(true);
@@ -288,6 +290,7 @@ export class TrdPage {
     }
   }
 
+  /** Valida y registra un rol institucional con los permisos ingresados. */
   async submitRole(): Promise<void> {
     if (this.roleForm.invalid) return;
     this.saving.set(true);

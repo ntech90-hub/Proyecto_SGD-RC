@@ -364,6 +364,7 @@ import { SgdrcStore } from '../services/sgdrc-store';
     </app-modal-dialog>
   `,
 })
+/** Permite consultar, filtrar, crear y exportar el catálogo institucional SNIES. */
 export class ProgramsPage {
   readonly store = inject(SgdrcStore);
   private readonly fb = inject(FormBuilder);
@@ -401,35 +402,43 @@ export class ProgramsPage {
     () => this.store.programs().filter((p) => p.status !== 'Vigente').length,
   );
 
+  /** Cuenta los programas cuyo nivel académico coincide con el solicitado. */
   countByLevel(level: string): number {
     return this.store.programs().filter((p) => p.level === level).length;
   }
 
+  /** Resuelve el color institucional asociado a una territorial. */
   regionColor(region: string): string {
     return PROGRAM_REGION_COLORS[region] ?? '#146499';
   }
 
+  /** Busca los expedientes vinculados al código SNIES indicado. */
   relatedExpedientes(snies: string) {
     return this.store.expedientes().filter((e) => e.snies === snies);
   }
 
+  /** Abre la vista de documentos para el expediente seleccionado. */
   openExpedient(code: string): void {
     this.store.selectedExpedienteCode.set(code);
     this.store.navigate('documentos');
   }
 
+  /** Actualiza el término usado para filtrar el catálogo de programas. */
   onQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
+  /** Cambia el filtro de modalidad aplicado a la lista de programas. */
   onModeChange(event: Event): void {
     this.modeFilter.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Cambia el filtro de nivel académico aplicado a la lista. */
   onLevelChange(event: Event): void {
     this.levelFilter.set((event.target as HTMLSelectElement).value);
   }
 
+  /** Exporta a CSV los programas que coinciden con los filtros actuales. */
   exportCsv(): void {
     const header = 'SNIES;Programa;Nivel;Modalidad;Territorial;Resolucion;Avance;Estado\n';
     const rows = this.filteredPrograms()
@@ -439,6 +448,7 @@ export class ProgramsPage {
     this.store.notify('Catálogo de programas exportado a CSV');
   }
 
+  /** Valida y envía el formulario de alta; limpia y cierra el formulario si se crea. */
   async submitProgram(): Promise<void> {
     if (this.form.invalid) return;
     this.saving.set(true);
